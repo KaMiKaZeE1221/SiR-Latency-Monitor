@@ -484,6 +484,11 @@ impl App {
                         app.push(json!({ "showTiles": !s.show_tiles }));
                     }
                     y += h;
+                    let (clicked, h) = app.switch_row(ui, x0, x1, y, "set-flat", "Flat look", "Turn off glows and shadows on cards, icons, buttons and graph lines for a plain, flat style.", s.flat_style);
+                    if clicked {
+                        app.push(json!({ "flatStyle": !s.flat_style }));
+                    }
+                    y += h;
                     y - top
                 })
             },

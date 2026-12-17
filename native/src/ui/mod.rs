@@ -293,6 +293,7 @@ impl App {
             theme::apply_visuals(ctx, &pal);
             self.kit.pal = pal;
         }
+        self.kit.flat = self.s.flat_style;
         // syncVisibleHosts
         let ids: Vec<String> = self.s.hosts.iter().map(|h| h.id.clone()).collect();
         for id in &ids {
@@ -971,7 +972,9 @@ impl App {
                 }
                 if view == View::Logging && logging_on {
                     let c = Pos2::new(r.right() - 12.0 - 3.5, r.center().y);
-                    ui.painter().circle_filled(c, 7.0, p.green.fade(0.12).c32());
+                    if !self.kit.flat {
+                ui.painter().circle_filled(c, 7.0, p.green.fade(0.12).c32());
+            }
                     ui.painter().circle_filled(c, 3.5, p.green.c32());
                 }
             }

@@ -106,6 +106,8 @@ pub struct Kit {
     grads: HashMap<String, Cached>,
     pub frame: u64,
     pub open_select: Option<Id>,
+    /// Flat look: no glows or shadows.
+    pub flat: bool,
 }
 
 pub struct Slots(pub [egui::layers::ShapeIdx; 3]);
@@ -135,7 +137,7 @@ pub const fn fl(face: Face, w: W, size: f32, ls: f32) -> Font {
 
 impl Kit {
     pub fn new(pal: Pal) -> Kit {
-        Kit { pal, icons: Icons::default(), grads: HashMap::new(), frame: 0, open_select: None }
+        Kit { pal, icons: Icons::default(), grads: HashMap::new(), frame: 0, open_select: None, flat: false }
     }
 
     pub fn begin_frame(&mut self) {
@@ -275,7 +277,8 @@ impl Kit {
         let color = if self.pal.light { C::rgba(15, 23, 42, 0.35) } else { C::rgba(0, 0, 0, 0.6) };
         let (oy, blur, spread) = if self.pal.light { (12.0, 26.0, -20.0) } else { (10.0, 30.0, -18.0) };
         let p = ui.painter();
-        if let Some(mesh) = outer_shadow_mesh(rect, 16.0, oy, blur, spread, color) {
+        if self.flat {
+        } else if let Some(mesh) = outer_shadow_mesh(rect, 16.0, oy, blur, spread, color) {
             p.set(slots.0[0], egui::Shape::mesh(mesh));
         }
         let default = [Layer::Linear(168.0, WHITE.alpha(0.032), WHITE.alpha(0.01))];
@@ -290,6 +293,17 @@ impl Kit {
         if rect.width() < 1.0 || rect.height() < 1.0 {
             return None;
         }
+        // Radial layers are the coloured glows; the flat look leaves them out.
+        let kept: Vec<Layer>;
+        let layers = if self.flat && layers.iter().any(|l| matches!(l, Layer::Radial { .. })) {
+            kept = layers.iter().filter(|l| !matches!(l, Layer::Radial { .. })).cloned().collect();
+            if kept.is_empty() {
+                return None;
+            }
+            &kept[..]
+        } else {
+            layers
+        };
         let (w, h) = ((rect.width() / 4.0).round() * 4.0, (rect.height() / 4.0).round() * 4.0);
         let key = format!("{w}x{h}:{layers:?}");
         let frame = self.frame;
@@ -313,6 +327,9 @@ impl Kit {
 
     /// CSS `box-shadow: ox oy blur spread color`.
     pub fn shadow(&self, painter: &egui::Painter, rect: Rect, radius: f32, oy: f32, blur: f32, spread: f32, color: C) {
+        if self.flat {
+            return;
+        }
         if let Some(mesh) = outer_shadow_mesh(rect, radius, oy, blur, spread, color) {
             painter.add(egui::Shape::mesh(mesh));
         }

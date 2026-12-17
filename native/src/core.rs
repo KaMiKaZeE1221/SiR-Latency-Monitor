@@ -316,6 +316,7 @@ impl Core {
             "precisionMode": settings.precision_mode,
             "graphWindowSec": settings.graph_window_sec,
             "smoothGraphs": settings.smooth_graphs,
+            "flatStyle": settings.flat_style,
             "appearance": web_appearance(&settings),
             "system": { "hostname": hostname(), "platform": "win32" },
             "summary": {

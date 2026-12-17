@@ -133,8 +133,12 @@ fn area_mesh(points: &[Pos2], top_y: f32, base_y: f32, color: &str, alpha: f32, 
 }
 
 /// Line with the canvas `shadowBlur` glow approximated by two soft underlays.
-fn glow_line(painter: &egui::Painter, points: Vec<Pos2>, width: f32, color: &str) {
+fn glow_line(painter: &egui::Painter, points: Vec<Pos2>, width: f32, color: &str, flat: bool) {
     if points.len() < 2 {
+        return;
+    }
+    if flat {
+        painter.add(Shape::line(points, Stroke::new(width, c32(color, 1.0))));
         return;
     }
     painter.add(Shape::line(points.clone(), Stroke::new(width + 6.0, c32(color, 0.06))));
@@ -259,7 +263,7 @@ pub fn draw_chart(kit: &mut Kit, ui: &mut Ui, rect: Rect, input: &ChartInput) {
         let width = if single { 2.0 } else { 1.65 };
         for seg in &segs {
             let pts: Vec<Pos2> = seg.iter().map(|p| Pos2::new(x_for(p.t), y_for(p.v))).collect();
-            glow_line(&painter, pts, width, &host.color);
+            glow_line(&painter, pts, width, &host.color, kit.flat);
         }
         if let Some(last) = segs.last().and_then(|s| s.last()) {
             let (x, y) = (x_for(last.t), y_for(last.v));

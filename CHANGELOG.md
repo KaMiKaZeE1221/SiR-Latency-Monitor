@@ -2,6 +2,11 @@
 
 All notable changes to NetPulse are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-17
+
+### Added
+- **Flat look** (Settings › Appearance › Layout) turns off the glows and shadows on cards, icons, buttons, status dots, graph lines and the page background for a plain, flat style. The web dashboard follows the same setting.
+
 ## [1.3.0] - 2026-12-17
 
 The first release of the native Rust NetPulse. It replaces the Electron app with the same look and features in a single small executable.

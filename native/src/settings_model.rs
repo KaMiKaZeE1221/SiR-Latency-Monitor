@@ -85,6 +85,7 @@ pub struct Settings {
     pub appearance: Appearance,
     pub sidebar_collapsed: bool,
     pub show_tiles: bool,
+    pub flat_style: bool,
     pub always_on_top: bool,
     pub launch_at_login: bool,
     pub start_minimized: bool,
@@ -218,6 +219,7 @@ pub fn base_settings() -> Value {
         "appearance": default_appearance(),
         "sidebarCollapsed": false,
         "showTiles": true,
+        "flatStyle": false,
         "alwaysOnTop": false,
         "launchAtLogin": false,
         "startMinimized": false,
@@ -323,6 +325,7 @@ pub fn normalize_settings(raw: &Value) -> Value {
     o.insert("theme".into(), json!(theme));
     o.insert("sidebarCollapsed".into(), json!(truthy(o.get("sidebarCollapsed"))));
     o.insert("showTiles".into(), json!(not_false(o.get("showTiles"))));
+    o.insert("flatStyle".into(), json!(truthy(o.get("flatStyle"))));
     o.insert("alwaysOnTop".into(), json!(truthy(o.get("alwaysOnTop"))));
     o.insert("launchAtLogin".into(), json!(truthy(o.get("launchAtLogin"))));
     o.insert("startMinimized".into(), json!(truthy(o.get("startMinimized"))));

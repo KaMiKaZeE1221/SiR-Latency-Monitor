@@ -451,8 +451,9 @@ impl App {
                 self.kit.shadow(cui.painter(), r, 16.0, 22.0, 44.0, -26.0, C::rgba(0, 0, 0, 0.55 * t));
             }
             self.kit.shadow_soft(cui.painter(), r, 16.0);
+            let tint = if self.kit.flat { 0.0 } else { 0.10 };
             let layers = [
-                Layer::Radial { rx: 300.0, ry: 150.0, x: 102.0, y: -8.0, color: hc.fade(0.10), stop: 0.72 },
+                Layer::Radial { rx: 300.0, ry: 150.0, x: 102.0, y: -8.0, color: hc.fade(tint), stop: 0.72 },
                 Layer::Linear(165.0, WHITE.alpha(0.04), WHITE.alpha(0.012)),
             ];
             let border = if is_lost { p.red.fade(0.32) } else { p.stroke.lerp(hc.mix(0.30, p.stroke), t) };
@@ -474,7 +475,9 @@ impl App {
                 let mut dp = cui.painter().clone();
                 dp.multiply_opacity(pulse);
                 self.kit.shadow(&dp, Rect::from_center_size(dot, Vec2::splat(8.0)), 4.0, 0.0, 10.0, 0.0, dot_c.fade(if is_lost { 0.6 } else { 0.55 }));
-                dp.circle_filled(dot, 7.0, dot_c.fade(0.16).c32());
+                if !self.kit.flat {
+                    dp.circle_filled(dot, 7.0, dot_c.fade(0.16).c32());
+                }
                 dp.circle_filled(dot, 4.0, dot_c.c32());
             }
             // Badge or actions
@@ -708,7 +711,9 @@ impl App {
             let hc = host_c(host);
             let dot = Pos2::new(xs[0] + 3.5, cy);
             self.kit.shadow(rui.painter(), Rect::from_center_size(dot, Vec2::splat(7.0)), 3.5, 0.0, 10.0, 0.0, hc.fade(0.55));
-            rui.painter().circle_filled(dot, 6.5, hc.fade(0.16).c32());
+            if !self.kit.flat {
+                rui.painter().circle_filled(dot, 6.5, hc.fade(0.16).c32());
+            }
             rui.painter().circle_filled(dot, 3.5, hc.c32());
             let nf = f(Face::Text, W::S600, 12.5);
             let nr = self.kit.text_clip(&rui, Pos2::new(xs[0] + 16.0, cy), Align2::LEFT_CENTER, &host.label, &nf, p.text, widths[0] - 16.0);
