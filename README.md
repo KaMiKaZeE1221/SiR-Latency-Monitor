@@ -4,7 +4,15 @@ A small, fast Windows monitor for network latency. NetPulse probes your gateway,
 
 NetPulse is written in Rust with a native UI (egui on OpenGL). There is no browser engine or WebView2 inside: it is a single ~11 MB executable that uses a few percent of one CPU core while the window is open and almost nothing when minimized.
 
-![NetPulse overview](docs/overview.png)
+![NetPulse overview: live latency chart and target cards](docs/overview.png)
+
+## Screenshots
+
+| Targets | Logging |
+| --- | --- |
+| ![Targets page with the detected network and the target list](docs/targets.png) | ![Logging page with CSV/JSONL output settings](docs/logging.png) |
+
+![Settings, About page with the updater](docs/settings-about.png)
 
 ## Download
 
