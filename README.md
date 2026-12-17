@@ -126,3 +126,10 @@ scripts/                Build and release scripts
 - **TCP** measures connect time to the target port. A refused connection still proves the host is reachable, so its time counts. High-resolution timing takes the fastest of three samples.
 - Each target runs on its own loop with a small stagger, so one slow target never delays the others.
 - History is kept in memory (about an hour per target at 1 s) and cleared on quit or session reset. Turn on logging to keep long-term data.
+
+## Licence and legal
+
+- NetPulse is released under the [MIT License](LICENSE.txt).
+- [Terms of Service](TERMS_OF_SERVICE.md) and [Privacy Policy](PRIVACY_POLICY.md) describe the official app, its web dashboard and its update channel. In short: no accounts, no telemetry, and the only outside request besides your probes is the optional GitHub update check.
+- [Third-party notices](THIRD_PARTY_NOTICES.md) lists every open-source crate built into NetPulse with its licence text. Regenerate it with `.\scripts\generate-third-party-notices.ps1` after changing dependencies.
+- The installer shows the licence and installs these files next to `NetPulse.exe`.

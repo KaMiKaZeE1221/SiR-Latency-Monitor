@@ -45,6 +45,7 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${APPNAME}"
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "${ROOTDIR}\LICENSE.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -90,6 +91,10 @@ Section "!${APPNAME} (required)" SecCore
   !insertmacro CLOSE_RUNNING_APP
   SetOutPath "$INSTDIR"
   File "${SRCDIR}\${EXENAME}"
+  File "${ROOTDIR}\LICENSE.txt"
+  File "${ROOTDIR}\THIRD_PARTY_NOTICES.md"
+  File "${ROOTDIR}\TERMS_OF_SERVICE.md"
+  File "${ROOTDIR}\PRIVACY_POLICY.md"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "${APPKEY}" "" "$INSTDIR"
@@ -134,6 +139,10 @@ Section "Uninstall"
   ${EndIf}
   Delete "$INSTDIR\${EXENAME}"
   Delete "$INSTDIR\uninstall.exe"
+  Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\THIRD_PARTY_NOTICES.md"
+  Delete "$INSTDIR\TERMS_OF_SERVICE.md"
+  Delete "$INSTDIR\PRIVACY_POLICY.md"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "${APPKEY}"
