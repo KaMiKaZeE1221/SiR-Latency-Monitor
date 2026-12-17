@@ -1,0 +1,17 @@
+# Build output
+/native/target/
+/dist-installer/
+
+# Local backups and the abandoned Tauri/WebView2 port (not part of the native app)
+/_backup_before_rework/
+/src/
+/src-tauri/
+/src-web/
+/ui/
+
+# Editor and OS files
+.vs/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini

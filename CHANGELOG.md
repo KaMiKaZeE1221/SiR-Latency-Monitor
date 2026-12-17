@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to NetPulse are listed here. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.3.0] - 2026-12-17
+
+The first release of the native Rust NetPulse. It replaces the Electron app with the same look and features in a single small executable.
+
+### Changed
+- Rewrote NetPulse in Rust with a native UI (egui on OpenGL). There is no Electron or WebView2: the app is one ~11 MB executable and uses a few percent of one CPU core with the window open and under 1% when minimized.
+- Every view (Overview, Targets, Logging, Settings) keeps the original layout, colours, animations, dialogs, toasts and keyboard shortcuts.
+- The installer is now a small per-user NSIS installer (under 5 MB) that installs to `%LOCALAPPDATA%\NetPulse` with optional Start menu and desktop shortcuts. Uninstalling removes the launch-at-sign-in entry and keeps your settings and logs.
+- A custom colour palette now applies only to the theme it suits (a dark palette in dark mode, a light palette in light mode), so switching to the light theme always gives a light look.
+- Animations slow down while the window is in the background to save CPU.
+
+### Added
+- Built-in updater in Settings › About › Updates. It checks the newest GitHub release for `latest.yml`, downloads the installer, verifies its SHA-512 and installs it. An optional check runs on startup (on by default).
+
+### Fixed
+- Turning **Smooth graphs** off now also stops the smooth scrolling in the main window; graphs step once per probe result, matching the web dashboard.
+- Panel shadows no longer show through the translucent panels in the light theme.
+
+### Compatibility
+- Settings in `%APPDATA%\NetPulse` from the Electron version (1.2.x) are read as-is, so targets, colours, logging and window preferences carry over.
+
+## [1.2.6]
+
+The last Electron release.

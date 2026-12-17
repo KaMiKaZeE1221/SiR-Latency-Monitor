@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en" data-theme="__NETPULSE_THEME__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <title>NetPulse - remote monitor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a0d;
+      --bg-soft: #0f1217;
+      --panel: #141820;
+      --panel-2: #1a1f29;
+      --stroke: rgba(232, 234, 237, 0.09);
+      --stroke-strong: rgba(232, 234, 237, 0.17);
+      --text: #e8eaed;
+      --muted: #9aa1ab;
+      --dim: #6b7280;
+      --accent: #94a3b8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --violet: #a78bfa;
+      --shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.85);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #edeff2;
+      --bg-soft: #e4e7eb;
+      --panel: #ffffff;
+      --panel-2: #f4f5f7;
+      --stroke: rgba(15, 23, 42, 0.1);
+      --stroke-strong: rgba(15, 23, 42, 0.18);
+      --text: #15181d;
+      --muted: #5c6572;
+      --dim: #87909d;
+      --accent: #64748b;
+      --green: #059669;
+      --amber: #b45309;
+      --red: #e11d48;
+      --violet: #7c3aed;
+      --shadow: 0 18px 50px -28px rgba(15, 23, 42, 0.28);
+    }
+    html[data-theme="dark"] { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background:
+        radial-gradient(900px 420px at 82% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+        radial-gradient(700px 360px at 4% 0%, color-mix(in srgb, var(--violet) 8%, transparent), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: min(1760px, calc(100% - 24px)); margin: 0 auto; padding: 24px 28px 40px; }
+    @media (min-width: 1800px) { .wrap { width: min(1920px, calc(100% - 32px)); padding: 24px 32px 44px; } }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 22px;
+    }
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+      border: 1px solid var(--stroke);
+      color: var(--text);
+      flex: none;
+    }
+    .mark svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; font-weight: 700; }
+    .brand p { margin: 1px 0 0; color: var(--muted); font-size: 11.5px; }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid var(--stroke);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent); }
+    .chip.paused { color: var(--amber); }
+    .chip.paused i { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 16%, transparent); }
+    .chip.stale { color: var(--red); }
+    .chip.stale i { background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 16%, transparent); }
+    .updated { color: var(--dim); font-size: 11px; white-space: nowrap; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .tile {
+      padding: 16px 17px;
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      background: linear-gradient(168deg, color-mix(in srgb, var(--text) 5%, transparent), color-mix(in srgb, var(--text) 1%, transparent));
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .tile-label {
+      display: block;
+      color: var(--dim);
+      font-size: 9.5px;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .tile-value {
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 680;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.2s ease;
+    }
+    .tile-value small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--dim); margin-left: 4px; }
+    .tile-sub { margin-top: 7px; color: var(--muted); font-size: 10.5px; }
+    .tile-value.good { color: var(--green); }
+    .tile-value.warn { color: var(--amber); }
+    .tile-value.bad { color: var(--red); }
+    .tile-value.idle { color: var(--muted); }
+
+    .chart-panel {
+      padding: 16px 17px 12px;
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      background: linear-gradient(168deg, color-mix(in srgb, var(--text) 4.5%, transparent), color-mix(in srgb, var(--text) 1%, transparent));
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      min-width: 0;
+    }
+    .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .chart-head h2 { margin: 3px 0 0; font-size: 14px; letter-spacing: -0.01em; font-weight: 650; }
+    .chart-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }
+    .window-select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--stroke);
+      border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 11px; cursor: pointer;
+    }
+    .window-select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 1px; }
+    .chart-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; min-width: 0; }
+    .chart-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 25px;
+      padding: 0 9px;
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .chart-chip:hover { border-color: var(--stroke-strong); }
+    .chart-chip.off { opacity: 0.35; }
+    .chart-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); flex: none; }
+    .chart-chip span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chart-chip b { font-size: 10px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+    .chart-wrap { position: relative; height: 190px; margin-top: 10px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+    .chart-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--dim);
+      font-size: 11.5px;
+      pointer-events: none;
+    }
+    .chart-empty[hidden] { display: none; }
+    .chart-tip {
+      position: absolute;
+      top: 8px;
+      z-index: 4;
+      min-width: 150px;
+      max-width: 230px;
+      padding: 9px 11px;
+      border: 1px solid var(--stroke-strong);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--panel-solid, var(--panel-2)) 94%, transparent);
+      box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(2px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .chart-tip.show { opacity: 1; transform: none; }
+    .chart-tip-time { font-size: 10px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+    .chart-tip-row { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 11px; color: var(--muted); }
+    .chart-tip-row i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--accent)); flex: none; }
+    .chart-tip-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chart-tip-row b { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; font-weight: 650; }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 0 2px 10px; }
+    .section-head h2 { margin: 0; font-size: 13px; letter-spacing: 0.01em; font-weight: 650; }
+    .section-head span { color: var(--dim); font-size: 11px; }
+
+    .hosts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .host {
+      position: relative;
+      padding: 16px 17px 14px;
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      background: linear-gradient(168deg, color-mix(in srgb, var(--text) 4.5%, transparent), color-mix(in srgb, var(--text) 1%, transparent));
+      box-shadow: var(--shadow);
+      min-width: 0;
+      overflow: hidden;
+    }
+    .host::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c, var(--accent)), transparent);
+      opacity: 0.7;
+    }
+    .host.disabled, .host.waiting { opacity: 0.72; }
+    .host.lost { border-color: color-mix(in srgb, var(--red) 38%, transparent); }
+    .host-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--accent)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); flex: none; }
+    .host-id { min-width: 0; }
+    .host-id h2 { margin: 0; font-size: 13.5px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .host-id span { display: block; color: var(--dim); font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      margin-left: auto;
+      flex: none;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 8.5px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+    }
+    .host-value-row { display: flex; align-items: baseline; gap: 5px; margin-top: 14px; }
+    .host-value {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 690;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .host-value.excellent, .host-value.good { color: var(--green); }
+    .host-value.fair { color: var(--amber); }
+    .host-value.poor, .host-value.lost { color: var(--red); }
+    .host-value.idle { color: var(--muted); font-size: 20px; letter-spacing: -0.02em; }
+    .unit { color: var(--dim); font-size: 11px; font-weight: 600; }
+    .quality { margin-left: auto; font-size: 10.5px; font-weight: 650; color: var(--muted); }
+    .quality.excellent, .quality.good { color: var(--green); }
+    .quality.fair { color: var(--amber); }
+    .quality.poor, .quality.lost { color: var(--red); }
+    .spark { display: block; width: 100%; height: 34px; margin: 10px 0 9px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 9px; border-top: 1px solid var(--stroke); }
+    .metrics span { display: block; color: var(--dim); font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+    .metrics b { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .metrics b.warn { color: var(--amber); }
+    .metrics b.bad { color: var(--red); }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--stroke-strong);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+    .empty b { display: block; margin-bottom: 4px; color: var(--text); }
+
+    footer { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--stroke); color: var(--dim); font-size: 10.5px; }
+    footer b { color: var(--muted); font-weight: 650; }
+
+    @media (max-width: 860px) {
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-head { flex-direction: column; align-items: stretch; }
+      .chart-legend { justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 18px 14px 30px; }
+      header { flex-wrap: wrap; }
+      .header-right { width: 100%; margin-left: 0; justify-content: space-between; }
+      .summary { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .tile { padding: 13px; border-radius: 13px; }
+      .tile-value { font-size: 24px; }
+      .chart-panel { padding: 14px 13px 10px; border-radius: 13px; }
+      .chart-wrap { height: 155px; }
+      .chart-chip span { max-width: 78px; }
+      .hosts { grid-template-columns: 1fr; }
+      .updated { font-size: 10px; }
+    }
+  </style>
+  <style id="netpulseAppearanceVars">__NETPULSE_APPEARANCE_VARS__</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M3 18h5l3.2-8 4.6 15 3.6-11 2.1 4h6.5"/></svg>
+      </div>
+      <div class="brand">
+        <h1>NetPulse</h1>
+        <p>Remote latency monitor</p>
+      </div>
+      <div class="header-right">
+        <span class="chip" id="liveChip"><i></i><span id="liveText">LIVE</span></span>
+        <span class="updated" id="updated">Connecting…</span>
+      </div>
+    </header>
+
+    <section class="summary" aria-label="Session summary">
+      <div class="tile">
+        <span class="tile-label">WAN latency</span>
+        <div class="tile-value idle" id="tileWan">—</div>
+        <div class="tile-sub" id="tileWanSub">waiting for replies</div>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Packet loss</span>
+        <div class="tile-value" id="tileLoss">0.0<small>%</small></div>
+        <div class="tile-sub" id="tileLossSub">session average</div>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Jitter</span>
+        <div class="tile-value idle" id="tileJitter">—</div>
+        <div class="tile-sub" id="tileJitterSub">WAN targets</div>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Targets online</span>
+        <div class="tile-value" id="tileOnline">0<small id="tileOnlineTotal">/ 0</small></div>
+        <div class="tile-sub" id="tileOnlineSub">no targets yet</div>
+      </div>
+    </section>
+
+    <section class="chart-panel" aria-label="Live latency chart">
+      <div class="chart-head">
+        <div>
+          <span class="tile-label">Live latency</span>
+          <h2>Round trip over time</h2>
+        </div>
+        <div class="chart-controls">
+          <select class="window-select" id="windowSelect" aria-label="Chart time window">
+            <option value="60">1 min</option>
+            <option value="300">5 min</option>
+            <option value="900">15 min</option>
+            <option value="3600">60 min</option>
+          </select>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <canvas id="latencyChart" role="img" aria-label="Live latency for each target over time"></canvas>
+        <div class="chart-empty" id="chartEmpty">Waiting for replies…</div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Targets</h2>
+      <span id="targetMeta">—</span>
+    </div>
+    <div class="hosts" id="hosts">
+      <div class="empty"><b>Waiting for NetPulse</b>The dashboard will fill in as soon as a probe result arrives.</div>
+    </div>
+
+    <footer>
+      <b>NetPulse <span id="version">—</span></b>
+      <span>Read-only dashboard</span>
+      <span id="scope">LAN only</span>
+      <span id="refreshNote">Updates every 2s</span>
+    </footer>
+  </div>
+
+    <script>
+    'use strict';
+
+    (function () {
+      var DEFAULT_REFRESH_MS = 2000;
+      var refreshMs = DEFAULT_REFRESH_MS;
+      var timer = null;
+      var failures = 0;
+      var els = {};
+      var chartState = { last: null, visible: {}, hover: null, dirty: false, raf: null };
+
+      function $(id) { return document.getElementById(id); }
+
+      function refreshLabel(ms) {
+        if (ms < 1000) {
+          var fraction = ms / 1000;
+          return fraction.toFixed((ms % 100) === 0 ? 1 : 2) + 's';
+        }
+        var seconds = ms / 1000;
+        if (seconds >= 10) return String(Math.round(seconds)) + 's';
+        return seconds.toFixed(seconds % 1 === 0 ? 0 : 1) + 's';
+      }
+
+      function setRefresh(ms) {
+        var value = Number(ms);
+        var next = isFinite(value) && value > 0 ? Math.max(250, Math.min(60000, value)) : DEFAULT_REFRESH_MS;
+        var note = $('refreshNote');
+        if (note) note.textContent = 'Updates every ' + refreshLabel(next);
+        if (next === refreshMs) return;
+        refreshMs = next;
+        if (timer) schedule();
+      }
+
+      function fmtMs(value) {
+        if (value === null || value === undefined || !isFinite(value)) return '\u2014';
+        if (value >= 100) return String(Math.round(value));
+        if (value >= 10) return value.toFixed(1);
+        if (value >= 1) return value.toFixed(1);
+        return String(Math.round(value * 100) / 100);
+      }
+      function fmtLoss(value) { return !isFinite(value) ? '0.0' : Number(value).toFixed(1); }
+      function clock(timestamp) {
+        var d = new Date(timestamp); var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      }
+      function setTone(el, tone) { el.classList.remove('good','warn','bad','idle'); if (tone) el.classList.add(tone); }
+
+      function applyAppearance(appearance) {
+        if (!appearance || typeof appearance !== 'object') return;
+        var root = document.documentElement;
+        var map = {
+          accent: '--accent', bg: '--bg', surface: '--surface', text: '--text',
+          muted: '--muted', good: '--good', warn: '--warn', bad: '--bad'
+        };
+        Object.keys(map).forEach(function (k) {
+          var v = appearance[k];
+          if (typeof v === 'string' && /^#([0-9a-f]{6})$/i.test(v.trim())) root.style.setProperty(map[k], v.trim());
+        });
+      }
+      function cssValue(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+      function hexToRgba(hex, alpha) {
+        var m = String(hex || '').trim().match(/^#([0-9a-f]{6})$/i);
+        if (!m) return 'rgba(148,163,184,' + alpha + ')';
+        var n = parseInt(m[1], 16);
+        return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+      }
+      function formatClock(ts, withSeconds) {
+        var d = new Date(ts); var pad = function(n){return n<10?'0'+n:String(n);};
+        return pad(d.getHours()) + ':' + pad(d.getMinutes()) + (withSeconds ? ':' + pad(d.getSeconds()) : '');
+      }
+      function colorFor(host) { return /^#[0-9a-f]{6}$/i.test(host.color || '') ? host.color : '#94a3b8'; }
+
+      function hostViews() {
+        els.hosts = els.hosts || $('hosts');
+        els.hostMap = els.hostMap || {};
+        return els.hostMap;
+      }
+
+      function createHost(host) {
+        var card = document.createElement('article');
+        card.className = 'host';
+        card.style.setProperty('--c', colorFor(host));
+
+        var top = document.createElement('div');
+        top.className = 'host-top';
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        var id = document.createElement('div');
+        id.className = 'host-id';
+        var name = document.createElement('h2');
+        var addr = document.createElement('span');
+        var badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = host.category === 'wan' ? 'WAN' : 'LAN';
+        id.append(name, addr);
+        top.append(dot, id, badge);
+
+        var valueRow = document.createElement('div');
+        valueRow.className = 'host-value-row';
+        var value = document.createElement('div');
+        value.className = 'host-value idle';
+        value.textContent = '\u2014';
+        var unit = document.createElement('span');
+        unit.className = 'host-unit';
+        unit.textContent = 'ms';
+        var quality = document.createElement('span');
+        quality.className = 'quality';
+        quality.textContent = 'Waiting';
+        valueRow.append(value, unit, quality);
+
+        var spark = document.createElement('canvas');
+        spark.className = 'spark';
+        spark.width = 320;
+        spark.height = 70;
+        spark.setAttribute('aria-hidden', 'true');
+
+        var metrics = document.createElement('div');
+        metrics.className = 'metrics';
+        var metricNodes = {};
+        [['avg','Avg'], ['jit','Jitter'], ['loss','Loss']].forEach(function (pair) {
+          var metric = document.createElement('div');
+          metric.className = 'metric';
+          var label = document.createElement('span');
+          label.textContent = pair[1];
+          var val = document.createElement('b');
+          val.textContent = '\u2014';
+          metric.append(label, val);
+          metrics.appendChild(metric);
+          metricNodes[pair[0]] = val;
+        });
+
+        card.append(top, valueRow, spark, metrics);
+        var view = {
+          card: card, name: name, addr: addr, badge: badge, value: value, unit: unit,
+          quality: quality, spark: spark, avg: metricNodes.avg, jit: metricNodes.jit, loss: metricNodes.loss
+        };
+        hostViews()[host.id] = view;
+        return view;
+      }
+
+      function selectedWindowSec(data) {
+        var windowSelectEl = $('windowSelect');
+        var defaultWindow = Number(data && data.graphWindowSec) > 0 ? Number(data.graphWindowSec) : 60;
+        if (windowSelectEl && !windowSelectEl.dataset.ready) {
+          var opts = [60, 300, 900, 3600];
+          var match = opts.indexOf(defaultWindow) >= 0 ? defaultWindow : (defaultWindow <= 60 ? 60 : defaultWindow <= 300 ? 300 : defaultWindow <= 900 ? 900 : 3600);
+          windowSelectEl.value = String(match);
+          windowSelectEl.dataset.ready = '1';
+        }
+        var sec = (windowSelectEl && windowSelectEl.value) ? Number(windowSelectEl.value) : defaultWindow;
+        if (!Number.isFinite(sec) || sec <= 0) sec = defaultWindow;
+        return sec;
+      }
+
+      function windowStats(host, windowSec, updatedAt) {
+        var points = (host && host.recent) || [];
+        var tMax = Number(updatedAt) || Date.now();
+        var tMin = tMax - (Number(windowSec) || 60) * 1000;
+        var sum = 0, count = 0, sent = 0, lost = 0, prev = null, jitSum = 0, jitCount = 0;
+        for (var i = 0; i < points.length; i += 1) {
+          var p = points[i];
+          if (!p || p[0] < tMin) continue;
+          var ok = p[2] === 1 && p[1] !== null && p[1] !== undefined;
+          sent += 1;
+          if (ok) {
+            var v = Number(p[1]);
+            sum += v; count += 1;
+            if (prev !== null) { jitSum += Math.abs(v - prev); jitCount += 1; }
+            prev = v;
+          } else {
+            lost += 1;
+            prev = null;
+          }
+        }
+        return { avg: count ? (sum / count) : null, jitter: jitCount ? (jitSum / jitCount) : null, loss: sent ? ((lost / sent) * 100) : 0, sent: sent };
+      }
+
+      function drawSparkline(canvas, points, color, windowSec, smooth) {
+        var rect = canvas.getBoundingClientRect();
+        var width = Math.max(1, Math.round(rect.width));
+        var height = Math.max(1, Math.round(rect.height || 34));
+        var dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+        if (canvas.height !== Math.round(height * dpr)) canvas.height = Math.round(height * dpr);
+        canvas.style.height = height + 'px';
+
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        var light = document.documentElement.dataset.theme === 'light';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(0, height - 0.5);
+        ctx.lineTo(width, height - 0.5);
+        ctx.stroke();
+
+        var span = (Number(windowSec) > 0 ? Number(windowSec) : 60) * 1000;
+        var now = Date.now();
+        var tMin = now - span;
+        var values = [];
+        var carry = null;
+        for (var i = 0; i < (points || []).length; i += 1) {
+          var point = points[i];
+          if (!point) continue;
+          var t = point[0];
+          var value = point[1];
+          if (t < tMin) { if (value !== null && value !== undefined && isFinite(value)) carry = { t: t, v: Number(value) }; continue; }
+          if (value === null || value === undefined || !isFinite(value)) {
+            if (smooth) {
+              var lastVal = values.length ? values[values.length - 1].v : (carry ? carry.v : null);
+              if (lastVal !== null && lastVal !== undefined) values.push({ t: t, v: lastVal, gap: true });
+            }
+            continue;
+          }
+          if (smooth && !values.length && carry) values.push({ t: tMin, v: carry.v, gap: true });
+          values.push({ t: t, v: Number(value) });
+        }
+        if (smooth && values.length) {
+          var last = values[values.length - 1];
+          if (now - last.t > 1200) values.push({ t: now, v: last.v, gap: true });
+        }
+
+        if (!values.length) {
+          if (smooth && carry) {
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.45;
+            ctx.beginPath(); ctx.moveTo(0, height / 2); ctx.lineTo(width, height / 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+            return;
+          }
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath();
+          ctx.moveTo(0, height / 2);
+          ctx.lineTo(width, height / 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          return;
+        }
+
+        var min = Infinity;
+        var max = -Infinity;
+        for (var j = 0; j < values.length; j += 1) {
+          if (values[j].v < min) min = values[j].v;
+          if (values[j].v > max) max = values[j].v;
+        }
+        var vSpan = Math.max(0.1, max - min);
+        var xFor = function (tt) { return ((tt - tMin) / Math.max(1, now - tMin)) * width; };
+        var yFor = function (v) { return height - 4 - ((v - min) / vSpan) * (height - 8); };
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(xFor(values[0].t), yFor(values[0].v));
+        for (var k = 1; k < values.length; k += 1) ctx.lineTo(xFor(values[k].t), yFor(values[k].v));
+        ctx.stroke();
+
+        ctx.fillStyle = light ? 'rgba(220, 38, 38, 0.45)' : 'rgba(251, 113, 133, 0.35)';
+        for (var m = 0; m < (points || []).length; m += 1) {
+          var lp = points[m];
+          if (!lp || lp[0] < tMin || lp[1] !== null) continue;
+          var x = xFor(lp[0]);
+          ctx.fillRect(x - 0.75, height - 3, 1.5, 3);
+        }
+      }
+
+      function renderHost(host) {
+        var view = hostViews()[host.id] || createHost(host);
+        if (!view.card.isConnected) els.hosts.appendChild(view.card);
+        var enabled = host.enabled !== false;
+        var waiting = !host.sent;
+        var lost = enabled && !waiting && !host.lastOk;
+        var quality = host.quality || 'waiting';
+
+        view.card.style.setProperty('--c', colorFor(host));
+        view.name.textContent = host.label;
+        view.addr.textContent = host.address + (host.mode === 'tcp' ? ':' + host.port : '') + ' \u00b7 ' + String(host.mode || 'icmp').toUpperCase();
+        view.badge.textContent = host.category === 'wan' ? 'WAN' : 'LAN';
+        view.card.classList.toggle('disabled', !enabled);
+        view.card.classList.toggle('waiting', enabled && waiting);
+        view.card.classList.toggle('lost', lost);
+
+        view.value.className = 'host-value';
+        view.unit.style.display = 'inline';
+        view.quality.className = 'quality';
+
+        if (!enabled) {
+          view.value.textContent = 'Paused';
+          view.value.classList.add('idle');
+          view.unit.style.display = 'none';
+          view.quality.textContent = 'Disabled';
+        } else if (waiting) {
+          view.value.textContent = '\u2014';
+          view.value.classList.add('idle');
+          view.quality.textContent = 'Waiting';
+        } else if (lost) {
+          view.value.textContent = 'Lost';
+          view.value.classList.add('lost');
+          view.unit.style.display = 'none';
+          view.quality.classList.add('lost');
+          view.quality.textContent = 'Offline';
+        } else {
+          var tone = quality === 'excellent' || quality === 'good' ? 'good' : quality === 'fair' ? 'fair' : quality === 'poor' ? 'poor' : 'idle';
+          view.value.textContent = fmtMs(host.last);
+          view.value.classList.add(tone);
+          view.quality.classList.add(quality);
+          view.quality.textContent = quality === 'excellent' ? 'Excellent' : quality === 'good' ? 'Good' : quality === 'fair' ? 'Fair' : quality === 'poor' ? 'Poor' : 'Waiting';
+        }
+
+        var _src = chartState.last || { graphWindowSec: 60, updatedAt: Date.now() };
+        var ws = windowStats(host, selectedWindowSec(_src), _src.updatedAt || Date.now());
+        var avg = ws.avg, jitter = ws.jitter, loss = ws.loss, sent = ws.sent;
+        view.avg.textContent = avg === null ? '\u2014' : fmtMs(avg) + ' ms';
+        view.jit.textContent = jitter === null ? '\u2014' : fmtMs(jitter) + ' ms';
+        view.loss.textContent = sent ? fmtLoss(loss) + '%' : '\u2014';
+        view.jit.classList.toggle('warn', jitter !== null && jitter > 25);
+        view.loss.classList.toggle('warn', sent > 0 && loss > 0 && loss < 2);
+        view.loss.classList.toggle('bad', sent > 0 && loss >= 2);
+        var _src2 = chartState.last || { graphWindowSec: 60, updatedAt: Date.now() };
+        var _sparkPts = (host.recent || []).filter(function(p){ return p && p[0] >= ((_src2.updatedAt || Date.now()) - selectedWindowSec(_src2) * 1000); });
+        drawSparkline(view.spark, _sparkPts, colorFor(host), selectedWindowSec(_src2), chartState.last && chartState.last.smoothGraphs === true);
+      }
+
+      var smoothRaf = null;
+      function redrawHostSparklines(data) {
+        var src = data || chartState.last;
+        if (!src || !src.hosts) return;
+        var views = hostViews();
+        var win = selectedWindowSec(src);
+        var smooth = src.smoothGraphs === true;
+        for (var i = 0; i < src.hosts.length; i += 1) {
+          var host = src.hosts[i];
+          var view = views[host.id];
+          if (!view) continue;
+          var pts = (host.recent || []).filter(function(p){ return p && p[0] >= ((src.updatedAt || Date.now()) - win * 1000); });
+          drawSparkline(view.spark, pts, colorFor(host), win, smooth);
+        }
+      }
+
+      function smoothLoop() {
+        smoothRaf = null;
+        if (chartState.last && chartState.last.smoothGraphs === true) {
+          drawChart(chartState.last);
+          redrawHostSparklines(chartState.last);
+          smoothRaf = requestAnimationFrame(smoothLoop);
+        }
+      }
+
+      /* ---------------- chart ---------------- */
+      function chartHosts(data) {
+        return (data.hosts || []).filter(function (host) { return chartState.visible[host.id] !== false; });
+      }
+
+      function buildLegend(hosts) {
+        var legend = $('chartLegend');
+        if (!legend) return;
+        legend.innerHTML = '';
+        (hosts || []).forEach(function (host) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'legend-chip' + (chartState.visible[host.id] === false ? ' off' : '');
+          var dot = document.createElement('span');
+          dot.className = 'legend-dot';
+          dot.style.background = colorFor(host);
+          chip.appendChild(dot);
+          chip.appendChild(document.createTextNode(host.label));
+          chip.addEventListener('click', function () {
+            chartState.visible[host.id] = chartState.visible[host.id] === false;
+            buildLegend(hosts);
+            if (chartState.last) drawChart(chartState.last);
+          });
+          legend.appendChild(chip);
+        });
+      }
+
+      function syncChart(data) {
+        var list = data.hosts || [];
+        var keep = {};
+        list.forEach(function (host) { keep[host.id] = true; });
+        Object.keys(chartState.visible).forEach(function (id) { if (!keep[id]) delete chartState.visible[id]; });
+        buildLegend(list);
+        drawChart(data);
+      }
+
+      function bindChart() {
+        var wrap = $('chartWrap');
+        if (!wrap || wrap.dataset.bound) return;
+        wrap.dataset.bound = '1';
+        var redraw = function(){ if(chartState.last) drawChart(chartState.last); };
+        window.addEventListener('resize', redraw);
+        var windowSelectEl = $('windowSelect');
+        if (windowSelectEl && !windowSelectEl.dataset.bound) {
+          windowSelectEl.dataset.bound = '1';
+          windowSelectEl.addEventListener('change', function () { if (chartState.last) render(chartState.last); });
+        }
+      }
+
+      function drawChart(data) {
+        chartState.last = data;
+        var canvas = $('latencyChart');
+        var wrap = $('chartWrap');
+        var empty = $('chartEmpty');
+        if (!canvas || !wrap) return;
+
+        var rect = wrap.getBoundingClientRect();
+        var width = Math.max(1, Math.round(rect.width));
+        var height = Math.max(1, Math.round(rect.height || 190));
+        var dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+        if (canvas.height !== Math.round(height * dpr)) canvas.height = Math.round(height * dpr);
+
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        var light = document.documentElement.dataset.theme === 'light';
+        var muted = cssValue('--muted') || '#9aa1ab';
+        var dim = cssValue('--dim') || '#6b7280';
+        var red = cssValue('--red') || '#fb7185';
+        var gridColor = light ? 'rgba(15, 23, 42, 0.085)' : 'rgba(255, 255, 255, 0.07)';
+        var axisFont = '500 10px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+
+        var padL = 46, padR = 14, padT = 8, padB = 18;
+        var plotW = width - padL - padR;
+        var plotH = height - padT - padB;
+        var baseY = padT + plotH;
+        if (plotW < 20 || plotH < 20) return;
+
+        var windowSec = selectedWindowSec(data);
+        var tMax = Date.now();
+        var tMin = tMax - windowSec * 1000;
+        var visibleHosts = chartHosts(data);
+
+        var maxValue = 0;
+        visibleHosts.forEach(function (host) {
+          var points = host.recent || [];
+          for (var i = points.length - 1; i >= 0; i -= 1) {
+            var point = points[i];
+            if (point[0] < tMin) break;
+            if (point[1] !== null && point[1] > maxValue) maxValue = point[1];
+          }
+        });
+
+        var target = maxValue > 0 ? Math.max(0.25, maxValue * 1.18) : 1;
+        var step = (function niceStep(raw){ var p=Math.pow(10, Math.floor(Math.log10(raw||1))); var f=raw/p; var n=f<=1?1:f<=2?2:f<=5?5:10; return n*p; })(target / 4);
+        var yMax = Math.max(step, Math.ceil(target / step) * step);
+        var tickCount = Math.max(2, Math.round(yMax / step));
+
+        var xFor = function (t) { return padL + ((t - tMin) / Math.max(1, tMax - tMin)) * plotW; };
+        var yFor = function (v) { return padT + (1 - v / yMax) * plotH; };
+
+        ctx.font = axisFont;
+        ctx.textBaseline = 'middle';
+        for (var gi = 0; gi <= tickCount; gi += 1) {
+          var value = (gi / tickCount) * yMax;
+          var y = baseY - (gi / tickCount) * plotH;
+          ctx.beginPath();
+          ctx.strokeStyle = gi === 0 ? (light ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.13)') : gridColor;
+          ctx.lineWidth = 1;
+          ctx.moveTo(padL, Math.round(y) + 0.5);
+          ctx.lineTo(width - padR, Math.round(y) + 0.5);
+          ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.textAlign = 'right';
+          var label = value >= 10 ? String(Math.round(value)) : (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, '');
+          ctx.fillText(label + ' ms', padL - 6, y);
+        }
+
+        ctx.fillStyle = dim;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        var spanSec = Math.max(1, Math.round((tMax - tMin) / 1000));
+        var withSeconds = spanSec <= 120;
+        var xSlots = [0.18, 0.38, 0.58, 0.78, 0.96];
+        for (var ti = 0; ti < xSlots.length; ti += 1) {
+          var ratio = xSlots[ti];
+          var x = padL + ratio * plotW;
+          ctx.fillText(formatClock(tMin + ratio * (tMax - tMin), withSeconds), x, baseY + 5);
+        }
+
+        var anyData = visibleHosts.some(function (host) { return (host.recent || []).some(function (p) { return p[0] >= tMin && p[1] !== null; }); });
+        if (!visibleHosts.length) {
+          empty.style.display = 'flex';
+          empty.textContent = 'No targets selected';
+          return;
+        }
+        if (!anyData) {
+          empty.style.display = 'flex';
+          empty.textContent = 'Waiting for replies\u2026';
+          return;
+        }
+        empty.style.display = 'none';
+
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        var smooth = data && data.smoothGraphs === true;
+
+        for (var hi = 0; hi < visibleHosts.length; hi += 1) {
+          var host = visibleHosts[hi];
+          var points = host.recent || [];
+          var segments = [];
+          var current = [];
+          var carry = null;
+          points.forEach(function (point) {
+            if (point[0] < tMin) { if (point[1] !== null && point[1] !== undefined) carry = point; return; }
+            if (point[1] === null || point[1] === undefined) {
+              if (smooth) {
+                var lastVal = current.length ? current[current.length - 1].v : (carry ? carry[1] : null);
+                if (lastVal !== null && lastVal !== undefined) current.push({ t: point[0], v: lastVal, gap: true });
+                else { if (current.length > 1) segments.push(current); current = []; }
+              } else {
+                if (current.length > 1) segments.push(current);
+                current = [];
+              }
+            } else {
+              if (smooth && !current.length && carry && carry[1] !== null && carry[1] !== undefined) current.push({ t: tMin, v: carry[1], gap: true });
+              current.push({ t: point[0], v: point[1] });
+            }
+          });
+          if (smooth && current.length) {
+            var last = current[current.length - 1];
+            if (tMax - last.t > 1200) current.push({ t: tMax, v: last.v, gap: true });
+          }
+          if (current.length > 1) segments.push(current);
+
+          var color = colorFor(host);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.8;
+          segments.forEach(function (segment) {
+            ctx.beginPath();
+            ctx.moveTo(xFor(segment[0].t), yFor(segment[0].v));
+            for (var si = 1; si < segment.length; si += 1) ctx.lineTo(xFor(segment[si].t), yFor(segment[si].v));
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // loss ticks
+          ctx.fillStyle = hexToRgba(red, 0.65);
+          for (var li = 0; li < points.length; li += 1) {
+            var lp = points[li];
+            if (lp[0] < tMin || lp[2] !== 0) continue;
+            var lx = xFor(lp[0]);
+            ctx.fillRect(lx - 1, baseY - 4, 2, 4);
+          }
+        }
+      }
+
+      /* ---------------- main render / data ---------------- */
+      function render(data) {
+        chartState.last = data;
+        applyAppearance(data.appearance);
+        setRefresh(data.intervalMs);
+        if (data && data.smoothGraphs === true) { if (!smoothRaf) smoothRaf = requestAnimationFrame(smoothLoop); }
+        else if (smoothRaf) { cancelAnimationFrame(smoothRaf); smoothRaf = null; }
+        var paused = !!data.paused;
+        var chip = $('liveChip');
+        chip.classList.toggle('paused', paused);
+        chip.classList.remove('stale');
+        $('liveText').textContent = paused ? 'PAUSED' : 'LIVE';
+        $('updated').textContent = 'Updated ' + clock(data.updatedAt || Date.now());
+
+        var summary = data.summary || {};
+        var wan = $('tileWan');
+        wan.innerHTML = '';
+        wan.append(document.createTextNode(summary.wanLatency === null || summary.wanLatency === undefined ? '\u2014' : fmtMs(summary.wanLatency)));
+        wan.insertAdjacentHTML('beforeend', summary.wanLatency === null || summary.wanLatency === undefined ? '' : '<small>ms</small>');
+        setTone(wan, summary.wanLatency === null || summary.wanLatency === undefined ? 'idle' : summary.wanLatency <= 30 ? 'good' : summary.wanLatency <= 80 ? 'warn' : 'bad');
+        var wanCount = countWan(data.hosts);
+        $('tileWanSub').textContent = summary.wanLatency === null || summary.wanLatency === undefined
+          ? (wanCount ? 'no WAN replies yet' : 'no WAN targets enabled')
+          : 'across ' + wanCount + ' WAN target' + (wanCount === 1 ? '' : 's');
+
+        var loss = $('tileLoss');
+        loss.innerHTML = fmtLoss(summary.loss) + '<small>%</small>';
+        setTone(loss, summary.loss <= 0.05 ? 'good' : summary.loss < 2 ? 'warn' : 'bad');
+        $('tileLossSub').textContent = summary.probes ? summary.probes.toLocaleString() + ' probes this session' : 'session average';
+
+        var jitter = $('tileJitter');
+        jitter.innerHTML = '';
+        jitter.append(document.createTextNode(summary.jitter === null || summary.jitter === undefined ? '\u2014' : fmtMs(summary.jitter)));
+        jitter.insertAdjacentHTML('beforeend', summary.jitter === null || summary.jitter === undefined ? '' : '<small>ms</small>');
+        setTone(jitter, summary.jitter === null || summary.jitter === undefined ? 'idle' : summary.jitter <= 5 ? 'good' : summary.jitter <= 25 ? 'warn' : 'bad');
+        $('tileJitterSub').textContent = summary.jitter === null || summary.jitter === undefined ? 'waiting for samples' : 'mean variation, WAN targets';
+
+        var online = $('tileOnline');
+        online.innerHTML = (summary.online || 0) + '<small id="tileOnlineTotal">/ ' + (summary.total || 0) + '</small>';
+        setTone(online, !summary.total ? 'idle' : summary.online === summary.total ? 'good' : summary.online === 0 ? 'bad' : 'warn');
+        $('tileOnlineSub').textContent = !summary.total ? 'no targets enabled' : summary.online === summary.total ? 'all targets responding' : (summary.total - summary.online) + ' not responding';
+
+        $('version').textContent = 'v' + (data.version || '\u2014');
+        $('scope').textContent = data.web && data.web.scope === 'wan' ? 'Any network (WAN)' : 'LAN only';
+        $('targetMeta').textContent = (data.hosts || []).length + ' configured \u00b7 every ' + ((data.intervalMs || 1000) / 1000).toFixed((data.intervalMs || 1000) % 1000 === 0 ? 0 : 1) + 's';
+
+        var list = data.hosts || [];
+        if (!list.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          var title = document.createElement('b');
+          title.textContent = 'No targets configured';
+          empty.append(title, document.createTextNode('Add a target in NetPulse to see live latency here.'));
+          els.hosts.textContent = '';
+          els.hosts.appendChild(empty);
+          var staleViews = hostViews();
+          for (var staleId in staleViews) {
+            if (Object.prototype.hasOwnProperty.call(staleViews, staleId)) delete staleViews[staleId];
+          }
+          syncChart(data);
+          return;
+        }
+
+        if (els.hosts.querySelector('.empty')) els.hosts.textContent = '';
+        var seen = {};
+        for (var i = 0; i < list.length; i += 1) {
+          seen[list[i].id] = true;
+          renderHost(list[i]);
+        }
+        var views = hostViews();
+        for (var id in views) {
+          if (Object.prototype.hasOwnProperty.call(views, id) && !seen[id]) {
+            views[id].card.remove();
+            delete views[id];
+          }
+        }
+        syncChart(data);
+      }
+
+      function countWan(hosts) {
+        var count = 0;
+        (hosts || []).forEach(function (host) {
+          if (host.category === 'wan' && host.enabled !== false) count += 1;
+        });
+        return count;
+      }
+
+      function stale(message) {
+        var chip = $('liveChip');
+        chip.classList.remove('paused');
+        chip.classList.add('stale');
+        $('liveText').textContent = 'STALE';
+        $('updated').textContent = message || 'Connection lost';
+      }
+
+      async function refresh() {
+        try {
+          var response = await fetch('/api/status', { cache: 'no-store', credentials: 'same-origin' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          var data = await response.json();
+          failures = 0;
+          render(data);
+        } catch (err) {
+          failures += 1;
+          stale(failures > 1 ? 'Reconnecting\u2026' : 'Connection lost');
+        }
+      }
+
+      function schedule() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(function () {
+          if (document.hidden) return;
+          refresh();
+        }, refreshMs);
+      }
+
+      function boot() {
+        els.hosts = $('hosts');
+        els.hostMap = {};
+        bindChart();
+        refresh();
+        schedule();
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) refresh();
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
+
