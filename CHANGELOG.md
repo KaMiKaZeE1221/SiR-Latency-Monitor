@@ -15,6 +15,7 @@ The first release of the native Rust NetPulse. It replaces the Electron app with
 
 ### Added
 - Built-in updater in Settings › About › Updates. It checks the newest GitHub release for `latest.yml`, downloads the installer, verifies its SHA-512 and installs it. An optional check runs on startup (on by default).
+- NetPulse is now licensed under the GNU General Public License version 3, with a Terms of Service, a Privacy Policy and third-party licence notices. The installer shows the licence and installs these files.
 
 ### Fixed
 - Turning **Smooth graphs** off now also stops the smooth scrolling in the main window; graphs step once per probe result, matching the web dashboard.

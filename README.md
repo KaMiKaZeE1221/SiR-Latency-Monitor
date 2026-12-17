@@ -129,7 +129,7 @@ scripts/                Build and release scripts
 
 ## Licence and legal
 
-- NetPulse is released under the [MIT License](LICENSE.txt).
+- NetPulse is free software released under the [GNU General Public License version 3](LICENSE.txt). You may use, study, change and share it; if you distribute a modified version, it must also be released under GPLv3 with its source code.
 - [Terms of Service](TERMS_OF_SERVICE.md) and [Privacy Policy](PRIVACY_POLICY.md) describe the official app, its web dashboard and its update channel. In short: no accounts, no telemetry, and the only outside request besides your probes is the optional GitHub update check.
 - [Third-party notices](THIRD_PARTY_NOTICES.md) lists every open-source crate built into NetPulse with its licence text. Regenerate it with `.\scripts\generate-third-party-notices.ps1` after changing dependencies.
 - The installer shows the licence and installs these files next to `NetPulse.exe`.

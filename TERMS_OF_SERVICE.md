@@ -7,7 +7,7 @@ These Terms of Service ("Terms") cover the official NetPulse desktop application
 
 ## 1. Open-source licence
 
-NetPulse is free and open-source software distributed under the [MIT License](./LICENSE.txt). Your rights to use, copy, modify, merge, publish, distribute, sublicense and sell copies of the software are governed by that licence. You do not need to accept these Terms merely to receive or run a copy, and these Terms do not reduce or replace rights granted by the MIT License.
+NetPulse is free and open-source software distributed under the [GNU General Public License version 3](./LICENSE.txt) ("GPLv3"). Your rights to receive, run, study, modify, and redistribute GPL-covered code are governed by GPLv3. You do not need to accept these Terms merely to receive or run a GPL-covered copy, and these Terms do not reduce or replace rights granted by GPLv3.
 
 These Terms describe the official Application, its documentation, its update channel and its support resources. Third-party components remain subject to their own licences, listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
@@ -68,7 +68,7 @@ We may add, change or remove features. We may publish security, compatibility or
 
 To the fullest extent permitted by law, the Application and related resources are provided **"as is" and "as available"**, without warranties of any kind. Readings may be delayed, incomplete or incorrect. The Application is a general-purpose monitoring tool and is not designed as a safety system, emergency system or certified network-measurement instrument.
 
-The warranty disclaimer in the MIT License also applies. Nothing in these Terms excludes warranties, guarantees or remedies that cannot lawfully be excluded, including applicable rights under the Australian Consumer Law.
+The warranty disclaimer in GPLv3 also applies to GPL-covered software. Nothing in these Terms excludes warranties, guarantees or remedies that cannot lawfully be excluded, including applicable rights under the Australian Consumer Law.
 
 ## 9. Limitation of liability
 

@@ -59,7 +59,7 @@ $crates = @($crates | Sort-Object Name, Version)
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('# Third-party notices')
 [void]$sb.AppendLine()
-[void]$sb.AppendLine('NetPulse is licensed under the MIT License (see [LICENSE.txt](LICENSE.txt)). It is built with the open-source Rust crates listed below, which remain under their own licences. Their licence and notice files follow the table, grouped where several crates ship identical text.')
+[void]$sb.AppendLine('NetPulse is licensed under the GNU General Public License version 3 (see [LICENSE.txt](LICENSE.txt)). It is built with the open-source Rust crates listed below, which remain under their own licences. Their licence and notice files follow the table, grouped where several crates ship identical text.')
 [void]$sb.AppendLine()
 [void]$sb.AppendLine('NetPulse does not bundle the Segoe UI, Cascadia or Consolas fonts; it loads them from Windows at run time. The fallback fonts built into egui are covered by the `epaint_default_fonts` entry below.')
 [void]$sb.AppendLine()
