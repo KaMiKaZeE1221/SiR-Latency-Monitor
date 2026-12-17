@@ -435,7 +435,7 @@ impl Core {
                 return;
             }
             let started = std::time::Instant::now();
-            let samples = if host.mode == "tcp" { tcp_samples } else { 1 };
+            let samples = tcp_samples;
             let result = crate::probe::probe_host(&host.mode, &host.address, host.port, timeout_ms, samples).await;
             if !self.runner_current(generation) {
                 return;
@@ -616,6 +616,21 @@ impl Core {
         }
         self.commit_settings(&json!({ "hosts": hosts }));
         Ok(())
+    }
+
+    /// Moves a target to position `to` (the order of cards, legend and table).
+    pub fn move_host(self: &Arc<Self>, id: &str, to: usize) {
+        let mut hosts = self.settings.lock().get("hosts").and_then(Value::as_array).cloned().unwrap_or_default();
+        let Some(from) = hosts.iter().position(|h| h.get("id").and_then(Value::as_str) == Some(id)) else {
+            return;
+        };
+        let to = to.min(hosts.len() - 1);
+        if from == to {
+            return;
+        }
+        let host = hosts.remove(from);
+        hosts.insert(to, host);
+        self.commit_settings(&json!({ "hosts": hosts }));
     }
 
     pub fn remove_host(self: &Arc<Self>, id: &str) {

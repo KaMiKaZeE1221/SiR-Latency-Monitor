@@ -15,7 +15,7 @@ These Terms describe the official Application, its documentation, its update cha
 
 The Application measures network latency, jitter and packet loss on a Windows computer. Depending on the features you enable, it may:
 
-- send ICMP echo requests (through Windows `ping.exe`) or TCP connection attempts to the targets you configure;
+- send ICMP echo requests (through the Windows ICMP API, or `ping.exe` if that is unavailable) or TCP connection attempts to the targets you configure;
 - read the Windows routing table and network adapters to detect your gateway and local addresses;
 - show alerts as Windows notifications;
 - write probe results to CSV or JSONL log files and export session history to a file you choose;

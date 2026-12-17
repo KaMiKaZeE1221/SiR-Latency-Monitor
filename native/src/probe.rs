@@ -179,11 +179,148 @@ pub async fn tcp_probe(address: &str, port: u16, timeout_ms: u64, samples: u8) -
     best
 }
 
-pub async fn probe_host(mode: &str, address: &str, port: u16, timeout_ms: u64, tcp_samples: u8) -> ProbeOutcome {
+pub async fn probe_host(mode: &str, address: &str, port: u16, timeout_ms: u64, samples: u8) -> ProbeOutcome {
     if mode == "tcp" {
-        tcp_probe(address, port, timeout_ms, tcp_samples).await
+        tcp_probe(address, port, timeout_ms, samples).await
     } else {
+        #[cfg(windows)]
+        return icmp_probe_native(address, timeout_ms, samples).await;
+        #[cfg(not(windows))]
         icmp_probe(address, timeout_ms).await
+    }
+}
+
+/* ------------------------- native ICMP (Windows) ------------------------- */
+
+/// ICMP echo through the Windows ICMP API (no ping.exe), timed with the
+/// high-resolution clock. ping.exe and the API's own RoundTripTime only report
+/// whole milliseconds ("time<1ms"); timing the call gives microseconds.
+#[cfg(windows)]
+mod native_icmp {
+    use std::net::IpAddr;
+    use std::time::Instant;
+    use windows_sys::Win32::Foundation::{GetLastError, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::NetworkManagement::IpHelper::{
+        Icmp6CreateFile, Icmp6SendEcho2, IcmpCloseHandle, IcmpCreateFile, IcmpSendEcho2, ICMPV6_ECHO_REPLY_LH, ICMP_ECHO_REPLY, IP_DEST_HOST_UNREACHABLE,
+        IP_DEST_NET_UNREACHABLE, IP_OPTION_INFORMATION, IP_REQ_TIMED_OUT, IP_SUCCESS,
+    };
+    use windows_sys::Win32::Networking::WinSock::{AF_INET6, SOCKADDR_IN6};
+
+    pub enum Echo {
+        Reply(f64),
+        Fail(&'static str),
+    }
+
+    fn status_error(status: u32) -> &'static str {
+        match status {
+            IP_REQ_TIMED_OUT => "timeout",
+            IP_DEST_HOST_UNREACHABLE | IP_DEST_NET_UNREACHABLE | 11004 | 11005 => "unreachable",
+            _ => "no-reply",
+        }
+    }
+
+    fn sockaddr6(ip: std::net::Ipv6Addr, scope: u32) -> SOCKADDR_IN6 {
+        let mut sa: SOCKADDR_IN6 = unsafe { std::mem::zeroed() };
+        sa.sin6_family = AF_INET6;
+        sa.sin6_addr.u.Byte = ip.octets();
+        sa.Anonymous.sin6_scope_id = scope;
+        sa
+    }
+
+    /// One blocking echo request; call from a blocking thread.
+    pub fn echo(ip: IpAddr, timeout_ms: u32) -> Echo {
+        let payload = [0x61u8; 32];
+        let options = IP_OPTION_INFORMATION { Ttl: 128, ..unsafe { std::mem::zeroed() } };
+        let mut buffer = vec![0u8; 256];
+        unsafe {
+            let handle = if ip.is_ipv4() { IcmpCreateFile() } else { Icmp6CreateFile() };
+            if handle.is_null() || handle == INVALID_HANDLE_VALUE {
+                return Echo::Fail("ping-unavailable");
+            }
+            let started = Instant::now();
+            let count = match ip {
+                IpAddr::V4(v4) => IcmpSendEcho2(
+                    handle, std::ptr::null_mut(), None, std::ptr::null(), u32::from_ne_bytes(v4.octets()),
+                    payload.as_ptr().cast(), payload.len() as u16, &options,
+                    buffer.as_mut_ptr().cast(), buffer.len() as u32, timeout_ms,
+                ),
+                IpAddr::V6(v6) => {
+                    let source = sockaddr6(std::net::Ipv6Addr::UNSPECIFIED, 0);
+                    let dest = sockaddr6(v6, 0);
+                    Icmp6SendEcho2(
+                        handle, std::ptr::null_mut(), None, std::ptr::null(), &source, &dest,
+                        payload.as_ptr().cast(), payload.len() as u16, &options,
+                        buffer.as_mut_ptr().cast(), buffer.len() as u32, timeout_ms,
+                    )
+                }
+            };
+            let elapsed = started.elapsed().as_secs_f64() * 1000.0;
+            let error = if count == 0 { GetLastError() } else { 0 };
+            IcmpCloseHandle(handle);
+            if count == 0 {
+                return Echo::Fail(status_error(error));
+            }
+            let (status, rtt) = if ip.is_ipv4() {
+                let reply = &*(buffer.as_ptr() as *const ICMP_ECHO_REPLY);
+                (reply.Status, reply.RoundTripTime)
+            } else {
+                let reply = &*(buffer.as_ptr() as *const ICMPV6_ECHO_REPLY_LH);
+                (reply.Status, reply.RoundTripTime)
+            };
+            if status != IP_SUCCESS {
+                return Echo::Fail(status_error(status));
+            }
+            // RoundTripTime is whole milliseconds; the timed call (a few
+            // microseconds of API overhead included) is the precise figure.
+            let _ = rtt;
+            Echo::Reply(elapsed.max(0.001))
+        }
+    }
+}
+
+/// Resolves `address` to an IP (literal or DNS name).
+async fn resolve(address: &str) -> Option<std::net::IpAddr> {
+    let trimmed = address.trim().trim_start_matches('[').trim_end_matches(']');
+    if let Ok(ip) = trimmed.parse::<std::net::IpAddr>() {
+        return Some(ip);
+    }
+    let mut addrs = tokio::net::lookup_host((trimmed, 0)).await.ok()?;
+    let all: Vec<_> = addrs.by_ref().collect();
+    all.iter().find(|a| a.is_ipv4()).or(all.first()).map(|a| a.ip())
+}
+
+/// ICMP with sub-millisecond timing. In precision mode the fastest of
+/// `samples` echoes is kept. Falls back to ping.exe if the API is unavailable.
+#[cfg(windows)]
+pub async fn icmp_probe_native(address: &str, timeout_ms: u64, samples: u8) -> ProbeOutcome {
+    let Some(ip) = resolve(address).await else {
+        return ProbeOutcome::fail("dns");
+    };
+    let wait = timeout_ms.clamp(250, 60_000) as u32;
+    let samples = samples.max(1);
+    let result = tokio::task::spawn_blocking(move || {
+        let mut best: Option<f64> = None;
+        let mut last_error = "no-reply";
+        for i in 0..samples {
+            match native_icmp::echo(ip, wait) {
+                native_icmp::Echo::Reply(ms) => best = Some(best.map_or(ms, |b: f64| b.min(ms))),
+                native_icmp::Echo::Fail("ping-unavailable") => return Err(()),
+                native_icmp::Echo::Fail(error) => {
+                    last_error = error;
+                    // A lost first probe is a loss; extra samples only refine a reply.
+                    if i == 0 {
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(best.ok_or(last_error))
+    })
+    .await;
+    match result {
+        Ok(Ok(Ok(ms))) => ProbeOutcome { ok: true, latency: Some(round3(ms)), error: None },
+        Ok(Ok(Err(error))) => ProbeOutcome::fail(error),
+        _ => icmp_probe(address, timeout_ms).await,
     }
 }
 
@@ -200,5 +337,30 @@ mod tests {
         assert_eq!(parse_ping_latency(out), None);
         let out = "64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=11.4 ms\n";
         assert_eq!(parse_ping_latency(out), Some(Some(11.4)));
+    }
+}
+
+#[cfg(all(test, windows))]
+mod native_tests {
+    #[tokio::test]
+    async fn loopback_is_sub_millisecond() {
+        let r = super::icmp_probe_native("127.0.0.1", 1000, 3).await;
+        println!("loopback {:?}", r);
+        assert!(r.ok);
+        let ms = r.latency.unwrap();
+        assert!(ms > 0.0 && ms < 1.0, "{ms}");
+        let v6 = super::icmp_probe_native("::1", 1000, 1).await;
+        println!("ipv6 loopback {:?}", v6);
+        assert!(v6.ok);
+        let bad = super::icmp_probe_native("no-such-host.invalid", 1000, 1).await;
+        assert_eq!(bad.error.as_deref(), Some("dns"));
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn live_targets() {
+        for a in ["192.168.50.1", "1.1.1.1", "8.8.8.8", "10.255.255.1"] {
+            println!("{a}: {:?}", super::icmp_probe_native(a, 1000, 3).await);
+        }
     }
 }

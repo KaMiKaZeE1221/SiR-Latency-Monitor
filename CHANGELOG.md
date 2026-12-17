@@ -2,6 +2,16 @@
 
 All notable changes to SiR Latency Monitor (called NetPulse up to 1.3.1) are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-18
+
+### Added
+- **Reorder targets** by dragging a target card on the Overview to a new spot. The other cards make room as you drag, the page scrolls when you hold a card near the top or bottom edge, and the new order is saved and used by the graph legend, the Targets table and the web dashboard.
+
+### Changed
+- **ICMP now reads below 1 ms.** Probes use the Windows ICMP API and are timed with the high-resolution clock, instead of running `ping.exe`, which only reports whole milliseconds and showed every faster reply as 0.5 ms. Fast LAN targets now show real values such as 0.42 ms. If the API is unavailable the app falls back to `ping.exe`.
+- ICMP no longer starts a `ping.exe` process for every probe, which lowers CPU use with many targets.
+- **High-resolution timing** (Settings › Monitoring) now applies to ICMP as well as TCP: it keeps the fastest of three quick samples.
+
 ## [1.4.0] - 2026-12-17
 
 NetPulse is now **SiR Latency Monitor**.

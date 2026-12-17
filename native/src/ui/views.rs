@@ -425,11 +425,69 @@ impl App {
         let now = now_ms();
         let time = ctx.input(|i| i.time);
         let mut action: Option<(u8, Host)> = None;
-        for (i, host) in hosts.iter().enumerate() {
-            let (row, col) = (i / cols, i % cols);
-            let base = Rect::from_min_size(Pos2::new(c.left() + col as f32 * (col_w + 13.0), top + row as f32 * (card_h + 13.0)), Vec2::new(col_w, card_h));
+
+        // Drag to reorder: the dragged card follows the pointer, the others
+        // make room live, and the new order is saved on release.
+        let slot_rect = |slot: usize| {
+            Rect::from_min_size(Pos2::new(c.left() + (slot % cols) as f32 * (col_w + 13.0), top + (slot / cols) as f32 * (card_h + 13.0)), Vec2::new(col_w, card_h))
+        };
+        if self.card_drag.is_some() && !ctx.input(|i| i.pointer.any_down()) && !hosts.iter().any(|h| Some(&h.id) == self.card_drag.as_ref().map(|d| &d.0)) {
+            self.card_drag = None;
+        }
+        let pointer = ctx.input(|i| i.pointer.interact_pos().or(i.pointer.hover_pos()));
+        let mut order: Vec<usize> = (0..hosts.len()).collect();
+        let mut float_rect: Option<Rect> = None;
+        let dragging_id = self.card_drag.as_ref().map(|d| d.0.clone());
+        if let (Some((drag_id, grab)), Some(pos)) = (self.card_drag.clone(), pointer) {
+            if let Some(from) = hosts.iter().position(|h| h.id == drag_id) {
+                let center = pos - grab + Vec2::new(col_w / 2.0, card_h / 2.0);
+                let col = (((center.x - c.left()) / (col_w + 13.0)).floor().max(0.0) as usize).min(cols - 1);
+                let row = ((center.y - top) / (card_h + 13.0)).floor().max(0.0) as usize;
+                let to = (row * cols + col).min(hosts.len() - 1);
+                let idx = order.remove(from);
+                order.insert(to, idx);
+                float_rect = Some(Rect::from_min_size(pos - grab, Vec2::new(col_w, card_h)));
+                // Scroll when the card is held near the top or bottom edge.
+                let view = ui.clip_rect();
+                if pos.y > view.bottom() - 48.0 {
+                    ui.scroll_with_delta(Vec2::new(0.0, -10.0));
+                } else if pos.y < view.top() + 48.0 {
+                    ui.scroll_with_delta(Vec2::new(0.0, 10.0));
+                }
+                ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
+                ctx.request_repaint();
+            }
+        }
+        // Slots in display order; the dragged card is drawn last, on top.
+        let mut draw: Vec<(usize, usize)> = order.iter().copied().enumerate().collect();
+        if let Some(k) = draw.iter().position(|(_, i)| Some(&hosts[*i].id) == dragging_id.as_ref()) {
+            let dragged = draw.remove(k);
+            draw.push(dragged);
+        }
+        let mut dropped: Option<(String, usize)> = None;
+        for (slot, i) in draw {
+            let host = &hosts[i];
+            let is_dragged = Some(&host.id) == dragging_id.as_ref();
+            let base = if is_dragged { float_rect.unwrap_or_else(|| slot_rect(slot)) } else { slot_rect(slot) };
             let id = Id::new(("card", &host.id));
-            let hovered = ui.rect_contains_pointer(base);
+            if is_dragged {
+                let hole = slot_rect(slot);
+                ui.painter().rect_filled(hole, 16.0, p.muted.fade(0.03).c32());
+                dashed_rect(ui.painter(), hole, 16.0, p.stroke_strong);
+            }
+            let drag = ui.interact(base, id.with("drag"), Sense::drag());
+            if drag.drag_started() {
+                if let Some(pos) = drag.interact_pointer_pos() {
+                    self.card_drag = Some((host.id.clone(), pos - base.min));
+                }
+            }
+            if drag.drag_stopped() && is_dragged {
+                dropped = Some((host.id.clone(), slot));
+            }
+            if dragging_id.is_none() && drag.hovered() {
+                ctx.set_cursor_icon(egui::CursorIcon::Grab);
+            }
+            let hovered = if dragging_id.is_some() { is_dragged } else { ui.rect_contains_pointer(base) };
             let t = ctx.animate_bool_with_time(id.with("h"), hovered, 0.2);
             if t > 0.0 && t < 1.0 {
                 ctx.request_repaint();
@@ -441,7 +499,16 @@ impl App {
             let is_lost = lost && host.enabled;
             let dim_card = !host.enabled || paused;
 
-            let mut cui = ui.new_child(UiBuilder::new().max_rect(r.expand(30.0)));
+            let mut builder = UiBuilder::new().max_rect(r.expand(30.0));
+            if is_dragged {
+                // Lift the dragged card above the others, on an opaque backing.
+                builder = builder.layer_id(egui::LayerId::new(egui::Order::Foreground, id.with("lifted")));
+            }
+            let mut cui = ui.new_child(builder);
+            if is_dragged {
+                cui.set_clip_rect(ctx.content_rect());
+                cui.painter().rect_filled(r, 16.0, p.panel_solid.c32());
+            }
             if dim_card {
                 cui.multiply_opacity(0.62);
             }
@@ -615,6 +682,10 @@ impl App {
         }
         // Act only after the history lock is released.
         drop(history);
+        if let Some((host_id, to)) = dropped {
+            self.card_drag = None;
+            core.move_host(&host_id, to);
+        }
         match action {
             Some((0, host)) => self.toggle_host(&host, &ctx),
             Some((1, host)) => self.open_host_modal(Some(&host.id), &ctx),

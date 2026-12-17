@@ -41,11 +41,11 @@ Upgrading from NetPulse: run the new installer (or use **Install and restart** i
 
 ## Features
 
-- **Live target cards** with latency, a quality rating, a sparkline, average, jitter and packet loss.
+- **Live target cards** with latency, a quality rating, a sparkline, average, jitter and packet loss. Drag a card to reorder your targets.
 - **Real-time chart** with per-target legend toggles, loss markers, a hover readout and 1m / 5m / 15m / 1h windows. It can be turned off entirely for the lowest CPU use.
 - **Smooth graphs** (optional) sample every second and bridge short gaps so lines stay continuous; with it off, graphs step once per probe result.
-- **LAN and WAN targets** in one list. Probe with ICMP (`ping.exe`) or TCP connect time, where a refused connection still counts as a round trip.
-- **High-resolution TCP timing** takes the fastest of three quick samples, so fast LAN links can show values below 1 ms.
+- **LAN and WAN targets** in one list. Probe with ICMP or TCP connect time, where a refused connection still counts as a round trip.
+- **Sub-millisecond ICMP and TCP**: round trips are timed in microseconds, so fast LAN links show values like `0.42 ms`. **High-resolution timing** keeps the fastest of three quick samples.
 - **Automatic gateway detection** from the Windows routing table, ignoring VPN and virtual adapters.
 - **Alerts** for high latency and consecutive losses, as Windows notifications.
 - **Optional file logging** to CSV or JSONL, all probes or failures only, one file per day. **Export session** writes the in-memory history to CSV.
@@ -59,7 +59,7 @@ Upgrading from NetPulse: run the new installer (or use **Install and restart** i
 
 | View | What it does |
 | --- | --- |
-| **Overview** | Summary tiles (WAN latency, loss, jitter, targets online), the latency chart and live target cards. |
+| **Overview** | Summary tiles (WAN latency, loss, jitter, targets online), the latency chart and live target cards. Drag a card to change the order. |
 | **Targets** | The target table and the detected network. Add, edit, enable or disable and remove targets. |
 | **Logging** | File logging on or off, format, mode and folder, rows written, and session export. |
 | **Settings** | Monitoring, Alerts, Appearance, Window, Web access and About (with Updates). |
@@ -145,7 +145,7 @@ scripts/                Build and release scripts
 
 ## How probing works
 
-- **ICMP** runs Windows' `ping.exe` with a timeout and reads the round trip. Windows reports whole milliseconds and prints `time<1ms` for faster replies, which SiR Latency Monitor shows as `0.5 ms`.
+- **ICMP** sends an echo request through the Windows ICMP API (no `ping.exe` window or process) and times the reply with the high-resolution clock. `ping.exe` only reports whole milliseconds (`time<1ms`), so the app times the call itself. If the API is unavailable it falls back to `ping.exe`.
 - **TCP** measures connect time to the target port. A refused connection still proves the host is reachable, so its time counts. High-resolution timing takes the fastest of three samples.
 - Each target runs on its own loop with a small stagger, so one slow target never delays the others.
 - History is kept in memory (about an hour per target at 1 s) and cleared on quit or session reset. Turn on logging to keep long-term data.

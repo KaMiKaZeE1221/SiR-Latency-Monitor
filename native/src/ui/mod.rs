@@ -186,6 +186,9 @@ pub struct App {
     host_modal: Option<HostModal>,
     confirm: Option<Confirm>,
     detecting: bool,
+    /// Target card being dragged to a new position: host id and the pointer's
+    /// offset from the card's top-left corner.
+    card_drag: Option<(String, Vec2)>,
     dialog_open: bool,
 
     alert_latency_edit: Option<String>,
@@ -259,6 +262,7 @@ impl App {
             host_modal: None,
             confirm: None,
             detecting: false,
+            card_drag: None,
             dialog_open: false,
             alert_latency_edit: None,
             web_port_edit: None,

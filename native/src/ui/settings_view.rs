@@ -283,8 +283,8 @@ impl App {
                         x1,
                         y,
                         "set-precision",
-                        "High-resolution TCP timing",
-                        "Take three quick TCP samples and keep the fastest. This resolves sub-millisecond round trips. ICMP is limited by Windows to 1 ms.",
+                        "High-resolution timing",
+                        "Send three quick ICMP or TCP samples each time and keep the fastest, so short scheduling delays don't show up as latency.",
                         s.precision_mode,
                     );
                     if clicked {
