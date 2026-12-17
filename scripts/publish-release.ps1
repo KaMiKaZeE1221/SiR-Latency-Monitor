@@ -24,7 +24,7 @@ foreach ($file in @($installer, $latest)) {
 }
 
 # Notes: the CHANGELOG section for this version, up to the next "## " heading.
-$changelog = Get-Content (Join-Path $repoRoot 'CHANGELOG.md') -Raw
+$changelog = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'CHANGELOG.md'), [System.Text.Encoding]::UTF8)
 $pattern = "(?ms)^## \[?$([regex]::Escape($version))\]?[^\n]*\n(.*?)(?=^## |\z)"
 $notes = if ($changelog -match $pattern) { $Matches[1].Trim() } else { "NetPulse $version" }
 $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "netpulse-notes-$version.md"
