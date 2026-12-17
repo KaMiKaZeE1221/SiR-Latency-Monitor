@@ -12,7 +12,19 @@ SiR Latency Monitor is written in Rust with a native UI (egui on OpenGL). There 
 | --- | --- |
 | ![Targets page with the detected network and the target list](docs/targets.png) | ![Logging page with CSV/JSONL output settings](docs/logging.png) |
 
-![Settings, About page with the updater](docs/settings-about.png)
+### Settings
+
+| Monitoring | Alerts |
+| --- | --- |
+| ![Settings, Monitoring: probing and graphing](docs/settings-monitoring.png) | ![Settings, Alerts: alert rules](docs/settings-alerts.png) |
+
+| Appearance | Window |
+| --- | --- |
+| ![Settings, Appearance: theme, custom colours and flat look](docs/settings-appearance.png) | ![Settings, Window: startup, tray and session](docs/settings-window.png) |
+
+| Web access | About |
+| --- | --- |
+| ![Settings, Web access: read-only dashboard for your network](docs/settings-web-access.png) | ![Settings, About: version and updates](docs/settings-about.png) |
 
 ## Download
 
