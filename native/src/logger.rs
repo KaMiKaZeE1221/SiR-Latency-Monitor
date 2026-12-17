@@ -62,7 +62,7 @@ fn resolve_dir_inner(g: &Inner) -> PathBuf {
 
 fn target_file_inner(g: &Inner) -> PathBuf {
     let ext = if g.cfg.format == "jsonl" { "jsonl" } else { "csv" };
-    resolve_dir_inner(g).join(format!("netpulse-{}.{}", Local::now().format("%Y-%m-%d"), ext))
+    resolve_dir_inner(g).join(format!("sir-latency-monitor-{}.{}", Local::now().format("%Y-%m-%d"), ext))
 }
 
 fn info_inner(g: &Inner) -> LogInfo {

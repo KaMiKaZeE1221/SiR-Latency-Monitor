@@ -1,4 +1,4 @@
-//! The NetPulse backend: a port of the Electron main process (main.js) without
+//! The SiR Latency Monitor backend: a port of the Electron main process (main.js) without
 //! any UI toolkit. The egui front end reads this state directly every frame
 //! and calls the methods below where the Electron renderer used IPC.
 
@@ -10,7 +10,7 @@ use crate::{palette, platform, web, web_history};
 use parking_lot::Mutex;
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -60,7 +60,7 @@ pub struct Core {
     repaint: Mutex<Option<Repaint>>,
     toasts: Mutex<Vec<Toast>>,
     alert_throttle: Mutex<HashMap<String, i64>>,
-    /// True while the NetPulse window is in the foreground (alerts stay in-app then).
+    /// True while the app window is in the foreground (alerts stay in-app then).
     pub focused: AtomicBool,
     /// Bumped whenever a probe result arrives, so the UI knows it has new data.
     pub data_rev: AtomicU64,
@@ -89,21 +89,89 @@ fn web_appearance(settings: &Settings) -> Value {
     })
 }
 
-pub fn user_data_dir() -> PathBuf {
-    // Electron's app.getPath('userData') is %APPDATA%\NetPulse; the same folder is
-    // used so existing settings, targets and logs carry over.
-    // NETPULSE_USER_DATA overrides it (isolated test runs).
-    if let Some(dir) = std::env::var_os("NETPULSE_USER_DATA").filter(|v| !v.is_empty()) {
-        return PathBuf::from(dir);
-    }
-    std::env::var_os("APPDATA")
+pub const APP_NAME: &str = "SiR Latency Monitor";
+/// Data folder name before the rename (NetPulse 1.3.x and the Electron app).
+const LEGACY_DATA_FOLDER: &str = "NetPulse";
+
+/// Test runs point the data folder elsewhere with SIR_LATENCY_USER_DATA
+/// (or the older NETPULSE_USER_DATA).
+fn data_override() -> Option<PathBuf> {
+    ["SIR_LATENCY_USER_DATA", "NETPULSE_USER_DATA"]
+        .iter()
+        .find_map(|name| std::env::var_os(name).filter(|v| !v.is_empty()))
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::current_dir().unwrap_or_default())
-        .join("NetPulse")
+}
+
+fn appdata() -> PathBuf {
+    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| std::env::current_dir().unwrap_or_default())
+}
+
+/// %APPDATA%\SiR Latency Monitor: settings, window state and default logs.
+pub fn user_data_dir() -> PathBuf {
+    data_override().unwrap_or_else(|| appdata().join(APP_NAME))
 }
 
 pub fn isolated() -> bool {
-    std::env::var_os("NETPULSE_USER_DATA").map(|v| !v.is_empty()).unwrap_or(false)
+    data_override().is_some()
+}
+
+/// First launch after the rename: copy %APPDATA%\NetPulse into the new data
+/// folder so settings, targets and logs carry over. The old folder is kept.
+pub fn migrate_legacy_data() {
+    if isolated() {
+        return;
+    }
+    let _ = migrate_data_folder(&appdata().join(LEGACY_DATA_FOLDER), &user_data_dir());
+}
+
+/// Copies `old` into `new` when `new` has no settings yet and `old` does.
+/// Returns true when something was copied.
+pub fn migrate_data_folder(old: &Path, new: &Path) -> bool {
+    if new.join("settings.json").exists() || !old.join("settings.json").is_file() {
+        return false;
+    }
+    fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            let target = to.join(entry.file_name());
+            let kind = entry.file_type()?;
+            if kind.is_dir() {
+                copy_tree(&entry.path(), &target)?;
+            } else if kind.is_file() && !target.exists() {
+                std::fs::copy(entry.path(), &target)?;
+            }
+        }
+        Ok(())
+    }
+    copy_tree(old, new).is_ok()
+}
+
+#[cfg(test)]
+mod migrate_tests {
+    use super::migrate_data_folder;
+
+    #[test]
+    fn copies_old_data_once() {
+        let root = std::env::temp_dir().join(format!("sir-latency-migrate-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (old, new) = (root.join("NetPulse"), root.join("SiR Latency Monitor"));
+        std::fs::create_dir_all(old.join("logs")).unwrap();
+        std::fs::write(old.join("settings.json"), "{\"theme\":\"light\"}").unwrap();
+        std::fs::write(old.join("window-state.json"), "{}").unwrap();
+        std::fs::write(old.join("logs").join("a.csv"), "x").unwrap();
+        assert!(migrate_data_folder(&old, &new));
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "{\"theme\":\"light\"}");
+        assert!(new.join("window-state.json").exists() && new.join("logs").join("a.csv").exists());
+        assert!(old.join("settings.json").exists(), "the old folder is kept");
+        // Once the new folder has settings it is never overwritten.
+        std::fs::write(new.join("settings.json"), "{\"theme\":\"dark\"}").unwrap();
+        assert!(!migrate_data_folder(&old, &new));
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "{\"theme\":\"dark\"}");
+        // Nothing to migrate from.
+        assert!(!migrate_data_folder(&root.join("missing"), &root.join("other")));
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }
 
 impl Core {
@@ -306,7 +374,7 @@ impl Core {
             }));
         }
         json!({
-            "app": "NetPulse",
+            "app": APP_NAME,
             "version": self.version,
             "updatedAt": now_ms(),
             "sessionStart": *self.session_start.lock(),
@@ -443,7 +511,7 @@ impl Core {
     }
 
     /// `maybeAlert` from the renderer: an in-app toast, plus a Windows
-    /// notification when NetPulse is not the foreground window.
+    /// notification when the app is not the foreground window.
     fn maybe_alert(&self, host: &Host, ok: bool, latency: Option<f64>, stats: &Stats) {
         let settings = self.settings();
         if !settings.alerts.enabled || !host.enabled {

@@ -1,6 +1,6 @@
 param(
     [switch]$SkipBuild,
-    [string]$Repository = 'KaMiKaZeE1221/NetPulse'
+    [string]$Repository = 'KaMiKaZeE1221/SiR-Latency-Monitor'
 )
 
 # Builds the installer and latest.yml, then publishes a GitHub release with the
@@ -17,7 +17,7 @@ if ($SkipBuild) { & $build -SkipBuild } else { & $build }
 $manifest = Get-Content (Join-Path $repoRoot 'native\Cargo.toml') -Raw
 if ($manifest -notmatch '(?m)^version\s*=\s*"([^"]+)"') { throw 'Could not read the version.' }
 $version = $Matches[1]
-$installer = Join-Path $repoRoot "dist-installer\NetPulse-Setup-$version.exe"
+$installer = Join-Path $repoRoot "dist-installer\SiR-Latency-Monitor-Setup-$version.exe"
 $latest = Join-Path $repoRoot 'dist-installer\latest.yml'
 foreach ($file in @($installer, $latest)) {
     if (-not (Test-Path -LiteralPath $file)) { throw "Missing $file" }
@@ -26,8 +26,8 @@ foreach ($file in @($installer, $latest)) {
 # Notes: the CHANGELOG section for this version, up to the next "## " heading.
 $changelog = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'CHANGELOG.md'), [System.Text.Encoding]::UTF8)
 $pattern = "(?ms)^## \[?$([regex]::Escape($version))\]?[^\n]*\n(.*?)(?=^## |\z)"
-$notes = if ($changelog -match $pattern) { $Matches[1].Trim() } else { "NetPulse $version" }
-$notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "netpulse-notes-$version.md"
+$notes = if ($changelog -match $pattern) { $Matches[1].Trim() } else { "SiR Latency Monitor $version" }
+$notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "sir-latency-notes-$version.md"
 [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding $false))
 
 $tag = "V${version}_Release"

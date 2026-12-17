@@ -1,10 +1,12 @@
 //! Windows integration: single instance, launch at login, notifications, the
 //! colour dialog and monitor work areas.
 
-pub const APP_USER_MODEL_ID: &str = "com.netpulse.monitor";
-const INSTANCE_MUTEX: &str = "Local\\NetPulse.Monitor.Instance";
-const QUIT_EVENT: &str = "Local\\NetPulse.Monitor.Quit";
-const SHOW_EVENT: &str = "Local\\NetPulse.Monitor.Show";
+pub const APP_USER_MODEL_ID: &str = "com.sir.latencymonitor";
+/// Run value and AppUserModelId used before the rename (NetPulse 1.3.x).
+const LEGACY_APP_ID: &str = "com.netpulse.monitor";
+const INSTANCE_MUTEX: &str = "Local\\SiRLatencyMonitor.Instance";
+const QUIT_EVENT: &str = "Local\\SiRLatencyMonitor.Quit";
+const SHOW_EVENT: &str = "Local\\SiRLatencyMonitor.Show";
 
 #[cfg(windows)]
 fn wide(text: &str) -> Vec<u16> {
@@ -29,7 +31,7 @@ mod instance {
     unsafe impl Sync for InstanceGuard {}
 
     impl InstanceGuard {
-        /// `None` when another NetPulse already runs.
+        /// `None` when another copy already runs.
         pub fn acquire() -> Option<Self> {
             unsafe {
                 let mutex = CreateMutexW(std::ptr::null(), 0, wide(INSTANCE_MUTEX).as_ptr());
@@ -83,8 +85,10 @@ mod instance {
     pub fn signal_existing_show() -> bool {
         signal(SHOW_EVENT)
     }
+    /// Also asks a running NetPulse 1.3.x to quit (the installer replaces it).
     pub fn signal_existing_quit() -> bool {
-        signal(QUIT_EVENT)
+        let legacy = signal("Local\\NetPulse.Monitor.Quit");
+        signal(QUIT_EVENT) || legacy
     }
 }
 #[cfg(windows)]
@@ -102,6 +106,8 @@ pub fn set_login_item(enabled: bool) {
     let Ok(run) = hkcu.open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\Run", KEY_READ | KEY_SET_VALUE) else {
         return;
     };
+    // The pre-rename entry would start the old exe (or nothing) at sign-in.
+    let _ = run.delete_value(LEGACY_APP_ID);
     if enabled {
         if let Ok(exe) = std::env::current_exe() {
             let value = format!("\"{}\"", exe.display());
@@ -117,7 +123,7 @@ pub fn set_login_item(enabled: bool) {
 
 /* ------------------------------ notifications ---------------------------- */
 
-/// Registers the AppUserModelId so toasts show "NetPulse" with its icon
+/// Registers the AppUserModelId so toasts show the app name with its icon
 /// (`app.setAppUserModelId` in the Electron build).
 #[cfg(windows)]
 pub fn register_app_id() {
@@ -128,8 +134,11 @@ pub fn register_app_id() {
         windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(id.as_ptr());
     }
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    if !crate::core::isolated() {
+        let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\AppUserModelId\{LEGACY_APP_ID}"));
+    }
     if let Ok((key, _)) = hkcu.create_subkey(format!(r"Software\Classes\AppUserModelId\{APP_USER_MODEL_ID}")) {
-        let _ = key.set_value("DisplayName", &"NetPulse");
+        let _ = key.set_value("DisplayName", &crate::core::APP_NAME);
         if let Some(icon) = icon_file() {
             let _ = key.set_value("IconUri", &icon.to_string_lossy().to_string());
         }
@@ -224,11 +233,11 @@ pub fn work_areas() -> Vec<[f32; 4]> {
     list
 }
 
-/// The top-level window of this process titled `NetPulse` (for dialogs).
+/// The top-level window of this process titled with the app name (for dialogs).
 #[cfg(windows)]
 pub fn main_hwnd() -> isize {
     use windows_sys::Win32::UI::WindowsAndMessaging::FindWindowW;
-    let title = wide("NetPulse");
+    let title = wide(crate::core::APP_NAME);
     // The class name is winit's; matching on the title alone is enough here
     // because FindWindow returns the first top-level window of any process,
     // so confirm the process id.

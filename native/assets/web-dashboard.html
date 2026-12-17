@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" type="image/png" href="/favicon.png">
-  <title>NetPulse - remote monitor</title>
+  <title>SiR Latency Monitor - remote monitor</title>
   <style>
     :root {
       color-scheme: dark;
@@ -326,7 +326,7 @@
         <svg viewBox="0 0 32 32"><path d="M3 18h5l3.2-8 4.6 15 3.6-11 2.1 4h6.5"/></svg>
       </div>
       <div class="brand">
-        <h1>NetPulse</h1>
+        <h1>SiR Latency Monitor</h1>
         <p>Remote latency monitor</p>
       </div>
       <div class="header-right">
@@ -385,11 +385,11 @@
       <span id="targetMeta">—</span>
     </div>
     <div class="hosts" id="hosts">
-      <div class="empty"><b>Waiting for NetPulse</b>The dashboard will fill in as soon as a probe result arrives.</div>
+      <div class="empty"><b>Waiting for SiR Latency Monitor</b>The dashboard will fill in as soon as a probe result arrives.</div>
     </div>
 
     <footer>
-      <b>NetPulse <span id="version">—</span></b>
+      <b>SiR Latency Monitor <span id="version">—</span></b>
       <span>Read-only dashboard</span>
       <span id="scope">LAN only</span>
       <span id="refreshNote">Updates every 2s</span>
@@ -1001,7 +1001,7 @@
           empty.className = 'empty';
           var title = document.createElement('b');
           title.textContent = 'No targets configured';
-          empty.append(title, document.createTextNode('Add a target in NetPulse to see live latency here.'));
+          empty.append(title, document.createTextNode('Add a target in SiR Latency Monitor to see live latency here.'));
           els.hosts.textContent = '';
           els.hosts.appendChild(empty);
           var staleViews = hostViews();

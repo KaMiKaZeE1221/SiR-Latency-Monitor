@@ -1,13 +1,13 @@
-# NetPulse Terms of Service
+# SiR Latency Monitor Terms of Service
 
 **Effective date:** 17 December 2026  
 **Last updated:** 17 December 2026
 
-These Terms of Service ("Terms") cover the official NetPulse desktop application, its read-only web dashboard, its logging and export features, and its built-in updater (together, the "Application"). NetPulse is maintained by **SiR_KaMiKaZeE** ("we", "us", or "the maintainer").
+These Terms of Service ("Terms") cover the official SiR Latency Monitor desktop application, its read-only web dashboard, its logging and export features, and its built-in updater (together, the "Application"). SiR Latency Monitor is maintained by **SiR_KaMiKaZeE** ("we", "us", or "the maintainer"). SiR Latency Monitor was previously called NetPulse; these Terms also cover NetPulse releases.
 
 ## 1. Open-source licence
 
-NetPulse is free and open-source software distributed under the [GNU General Public License version 3](./LICENSE.txt) ("GPLv3"). Your rights to receive, run, study, modify, and redistribute GPL-covered code are governed by GPLv3. You do not need to accept these Terms merely to receive or run a GPL-covered copy, and these Terms do not reduce or replace rights granted by GPLv3.
+SiR Latency Monitor is free and open-source software distributed under the [GNU General Public License version 3](./LICENSE.txt) ("GPLv3"). Your rights to receive, run, study, modify, and redistribute GPL-covered code are governed by GPLv3. You do not need to accept these Terms merely to receive or run a GPL-covered copy, and these Terms do not reduce or replace rights granted by GPLv3.
 
 These Terms describe the official Application, its documentation, its update channel and its support resources. Third-party components remain subject to their own licences, listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
@@ -78,7 +78,7 @@ Where liability cannot lawfully be excluded, it is limited only to the extent pe
 
 ## 10. Ending use
 
-You can stop using the Application at any time by quitting it, turning off launch at sign-in, or uninstalling it. Uninstalling keeps your settings in `%APPDATA%\NetPulse` and any log files or exports you saved; delete them yourself if you no longer want them.
+You can stop using the Application at any time by quitting it, turning off launch at sign-in, or uninstalling it. Uninstalling keeps your settings in `%APPDATA%\SiR Latency Monitor` and any log files or exports you saved; delete them yourself if you no longer want them.
 
 ## 11. Changes to these Terms
 
@@ -90,4 +90,4 @@ These Terms are governed by the laws of South Australia, Australia, subject to a
 
 ## 13. Contact
 
-For questions about these Terms, open an issue in the [NetPulse GitHub repository](https://github.com/KaMiKaZeE1221/NetPulse/issues). Do not post private or sensitive information in a public issue.
+For questions about these Terms, open an issue in the [SiR Latency Monitor GitHub repository](https://github.com/KaMiKaZeE1221/SiR-Latency-Monitor/issues). Do not post private or sensitive information in a public issue.

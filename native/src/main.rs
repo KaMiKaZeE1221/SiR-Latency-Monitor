@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-//! NetPulse: a native (egui) port of the Electron latency monitor.
+//! SiR Latency Monitor (formerly NetPulse): a native (egui) port of the Electron latency monitor.
 
 mod core;
 mod logger;
@@ -43,12 +43,12 @@ fn main() -> eframe::Result {
     let args: Vec<String> = std::env::args().collect();
     let has = |flag: &str| args.iter().any(|a| a == flag);
 
-    if has("--netpulse-quit") {
+    if has("--sir-latency-quit") || has("--netpulse-quit") {
         platform::signal_existing_quit();
         return Ok(());
     }
 
-    // Isolated test runs (NETPULSE_USER_DATA) skip the single-instance lock.
+    // Isolated test runs (SIR_LATENCY_USER_DATA) skip the single-instance lock.
     let instance = if core::isolated() {
         InstanceGuard::none()
     } else {
@@ -61,11 +61,12 @@ fn main() -> eframe::Result {
         }
     };
 
+    core::migrate_legacy_data();
     platform::register_app_id();
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
-        .thread_name("netpulse-worker")
+        .thread_name("sir-latency-worker")
         .enable_all()
         .build()
         .expect("tokio runtime");
@@ -76,7 +77,7 @@ fn main() -> eframe::Result {
     let saved = ui::read_window_state();
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("NetPulse")
+        .with_title(core::APP_NAME)
         .with_app_id(platform::APP_USER_MODEL_ID)
         .with_decorations(false)
         .with_inner_size([saved.map(|s| s.width).unwrap_or(1440.0), saved.map(|s| s.height).unwrap_or(940.0)])
@@ -96,7 +97,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     let result = eframe::run_native(
-        "NetPulse",
+        core::APP_NAME,
         options,
         Box::new(move |cc| Ok(Box::new(ui::App::new(cc, core, instance, start_hidden, start_minimized && !start_hidden, saved)))),
     );

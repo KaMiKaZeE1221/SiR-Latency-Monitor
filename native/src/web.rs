@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::oneshot;
 
 pub const DEFAULT_PORT: u16 = 8675;
-const COOKIE_NAME: &str = "netpulse_token";
+const COOKIE_NAME: &str = "sir_latency_token";
 const ACCESS_LOG_LIMIT: usize = 120;
 const DASHBOARD_HTML: &str = include_str!("../assets/web-dashboard.html");
 const FAVICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
@@ -146,9 +146,9 @@ fn unauthorized_page() -> String {
         "<!doctype html>",
         "<meta charset=\"utf-8\">",
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
-        "<title>NetPulse - access key required</title>",
+        "<title>SiR Latency Monitor - access key required</title>",
         "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0b0d;color:#e8eaed;font:14px/1.6 \"Segoe UI\",system-ui,sans-serif}main{max-width:420px;padding:32px;text-align:center}h1{font-size:20px;margin:0 0 8px}p{color:#9aa1ab;margin:0}code{display:inline-block;margin-top:14px;padding:5px 8px;border-radius:6px;background:#14161a;color:#cbd5e1}</style>",
-        "<main><h1>Access key required</h1><p>Open the link shown in NetPulse &rarr; Settings &rarr; Web access.</p><code>?token=&lt;key&gt;</code></main>",
+        "<main><h1>Access key required</h1><p>Open the link shown in SiR Latency Monitor &rarr; Settings &rarr; Web access.</p><code>?token=&lt;key&gt;</code></main>",
     ]
     .join("")
 }
@@ -335,13 +335,13 @@ async fn handle(State(server): State<WebServer>, ConnectInfo(addr): ConnectInfo<
     let method = req.method().clone();
     let config = server.inner.lock().unwrap().config.clone();
     let raw_uri = req.uri().to_string();
-    let parsed = url::Url::parse("http://netpulse.local").and_then(|base| base.join(&raw_uri));
+    let parsed = url::Url::parse("http://sir-latency.local").and_then(|base| base.join(&raw_uri));
     let path = parsed.as_ref().map(|u| u.path().to_string()).unwrap_or_else(|_| "/".into());
 
     // LAN mode is enforced by source address as well as by the access key.
     if config.scope != "wan" && !is_lan_address(&remote) {
         server.note(&method, &path, 403, &remote);
-        return send(&method, 403, "text/plain; charset=utf-8", b"Forbidden - NetPulse web access is limited to the local network.".to_vec(), &[]);
+        return send(&method, 403, "text/plain; charset=utf-8", b"Forbidden - SiR Latency Monitor web access is limited to the local network.".to_vec(), &[]);
     }
 
     if method != Method::GET && method != Method::HEAD {
@@ -355,12 +355,12 @@ async fn handle(State(server): State<WebServer>, ConnectInfo(addr): ConnectInfo<
     };
 
     let query_token = url.query_pairs().find(|(k, _)| k == "token").map(|(_, v)| v.into_owned()).unwrap_or_default();
-    let header_token = req.headers().get("x-netpulse-token").and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+    let header_token = req.headers().get("x-sir-latency-token").or_else(|| req.headers().get("x-netpulse-token")).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
     let cookie_token = read_cookie(req.headers(), COOKIE_NAME);
     let supplied = [&query_token, &header_token, &cookie_token].into_iter().find(|s| !s.is_empty()).cloned().unwrap_or_default();
     if !tokens_match(&config.token, &supplied) {
         server.note(&method, &path, 401, &remote);
-        return send(&method, 401, "text/html; charset=utf-8", unauthorized_page().into_bytes(), &[("WWW-Authenticate", "NetPulse-Access-Key".into())]);
+        return send(&method, 401, "text/html; charset=utf-8", unauthorized_page().into_bytes(), &[("WWW-Authenticate", "SiR-Latency-Monitor-Access-Key".into())]);
     }
 
     match url.path() {

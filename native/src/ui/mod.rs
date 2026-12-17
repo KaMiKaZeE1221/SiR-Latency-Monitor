@@ -1,4 +1,4 @@
-//! The native NetPulse window: a port of renderer/index.html + app.js drawn
+//! The native SiR Latency Monitor window: a port of renderer/index.html + app.js drawn
 //! with egui. Layout numbers come straight from styles.css.
 
 pub mod chart;
@@ -587,7 +587,7 @@ impl App {
     fn remove_host(&mut self, host: &Host, ctx: &egui::Context) {
         self.ask(
             "Remove target?",
-            format!("NetPulse will stop monitoring {} ({}). Existing log files are kept.", host.label, host.address),
+            format!("SiR Latency Monitor will stop monitoring {} ({}). Existing log files are kept.", host.label, host.address),
             "Remove",
             true,
             ConfirmAction::RemoveHost(host.clone()),
@@ -700,7 +700,7 @@ impl App {
         }
         self.dialog_open = true;
         let docs = std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("Documents")).unwrap_or_default();
-        let name = format!("netpulse-session-{}.csv", chrono::Local::now().format("%Y-%m-%d"));
+        let name = format!("sir-latency-session-{}.csv", chrono::Local::now().format("%Y-%m-%d"));
         let tx = self.tx.clone();
         let core = self.core.clone();
         std::thread::spawn(move || {
@@ -787,7 +787,7 @@ impl App {
         let name_font = fl(Face::Display, W::S650, 14.5, -0.01);
         let sub_font = fl(Face::Text, W::S600, 10.5, 0.04);
         let top = cy - (14.5 * 1.12 + 10.5 * 1.12) / 2.0;
-        let r1 = self.kit.text(ui, Pos2::new(tx, top + 14.5 * 1.12 / 2.0), Align2::LEFT_CENTER, "NetPulse", &name_font, p.text);
+        let r1 = self.kit.text(ui, Pos2::new(tx, top + 14.5 * 1.12 / 2.0), Align2::LEFT_CENTER, "SiR", &name_font, p.text);
         let r2 = self.kit.text(ui, Pos2::new(tx, top + 14.5 * 1.12 + 10.5 * 1.12 / 2.0), Align2::LEFT_CENTER, "LATENCY MONITOR", &sub_font, p.dim);
         let brand_right = r1.right().max(r2.right());
 
@@ -1199,16 +1199,16 @@ fn palette_patch(p: &[String; 8], custom: bool) -> Value {
 fn create_tray(ctx: &egui::Context, tx: Sender<UiMsg>, paused: bool) -> Option<Tray> {
     use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
     use tray_icon::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-    let open = MenuItem::new("Open NetPulse", true, None);
+    let open = MenuItem::new("Open SiR Latency Monitor", true, None);
     let pause = MenuItem::new(if paused { "Resume monitoring" } else { "Pause monitoring" }, true, None);
-    let quit = MenuItem::new("Quit NetPulse", true, None);
+    let quit = MenuItem::new("Quit SiR Latency Monitor", true, None);
     let menu = Menu::new();
     menu.append(&open).ok()?;
     menu.append(&PredefinedMenuItem::separator()).ok()?;
     menu.append(&pause).ok()?;
     menu.append(&PredefinedMenuItem::separator()).ok()?;
     menu.append(&quit).ok()?;
-    let mut builder = TrayIconBuilder::new().with_menu(Box::new(menu)).with_tooltip("NetPulse — latency monitor");
+    let mut builder = TrayIconBuilder::new().with_menu(Box::new(menu)).with_tooltip("SiR Latency Monitor");
     if let Ok(icon) = tray_icon::Icon::from_resource(1, Some((32, 32))) {
         builder = builder.with_icon(icon);
     }

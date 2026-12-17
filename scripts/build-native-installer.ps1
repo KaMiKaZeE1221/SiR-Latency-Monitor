@@ -2,8 +2,8 @@ param(
     [switch]$SkipBuild
 )
 
-# Builds the native (egui) NetPulse release exe and wraps it in an NSIS installer.
-# Output: dist-installer\NetPulse-Setup-<version>.exe
+# Builds the native (egui) SiR Latency Monitor release exe and wraps it in an NSIS installer.
+# Output: dist-installer\SiR-Latency-Monitor-Setup-<version>.exe
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -43,13 +43,13 @@ if (-not $makensis) {
 }
 
 $sourceDirectory = Join-Path $crate 'target\release'
-if (-not (Test-Path -LiteralPath (Join-Path $sourceDirectory 'NetPulse.exe'))) {
-    throw 'Missing build output: NetPulse.exe'
+if (-not (Test-Path -LiteralPath (Join-Path $sourceDirectory 'sir-latency-monitor.exe'))) {
+    throw 'Missing build output: sir-latency-monitor.exe'
 }
 
 $outputDirectory = Join-Path $repoRoot 'dist-installer'
 New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
-$outputFile = Join-Path $outputDirectory "NetPulse-Setup-$version.exe"
+$outputFile = Join-Path $outputDirectory "SiR-Latency-Monitor-Setup-$version.exe"
 
 & $makensis /V2 /INPUTCHARSET UTF8 `
     "/DVERSION=$version" `
@@ -57,7 +57,7 @@ $outputFile = Join-Path $outputDirectory "NetPulse-Setup-$version.exe"
     "/DSRCDIR=$sourceDirectory" `
     "/DROOTDIR=$repoRoot" `
     "/DOUTFILE=$outputFile" `
-    (Join-Path $repoRoot 'installer\netpulse-native.nsi')
+    (Join-Path $repoRoot 'installer\sir-latency-monitor.nsi')
 if ($LASTEXITCODE -ne 0) {
     throw "makensis failed with exit code $LASTEXITCODE."
 }

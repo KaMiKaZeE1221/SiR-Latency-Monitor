@@ -1,6 +1,20 @@
 # Changelog
 
-All notable changes to NetPulse are listed here. Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to SiR Latency Monitor (called NetPulse up to 1.3.1) are listed here. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.4.0] - 2026-12-17
+
+NetPulse is now **SiR Latency Monitor**.
+
+### Changed
+- Renamed the app, installer, window, tray menu, notifications and web dashboard to SiR Latency Monitor. The GitHub repository moved to [KaMiKaZeE1221/SiR-Latency-Monitor](https://github.com/KaMiKaZeE1221/SiR-Latency-Monitor); links to the old repository redirect.
+- The app installs to `%LOCALAPPDATA%\SiR Latency Monitor` as `sir-latency-monitor.exe`, and keeps its settings in `%APPDATA%\SiR Latency Monitor`.
+- Daily log files are named `sir-latency-monitor-<date>.csv` (or `.jsonl`), and session exports `sir-latency-session-<date>.csv`.
+
+### Upgrading from NetPulse
+- Installing over NetPulse (or choosing **Install and restart** in NetPulse 1.3.x) closes NetPulse and removes it, including its shortcuts and uninstall entry, so the app is not installed twice.
+- Settings, targets, colours and window position are copied from `%APPDATA%\NetPulse` on the first launch. The old folder is kept as a backup.
+- If NetPulse started at sign-in, SiR Latency Monitor does too.
 
 ## [1.3.1] - 2026-12-17
 

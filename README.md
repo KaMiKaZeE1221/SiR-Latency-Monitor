@@ -1,10 +1,10 @@
-# NetPulse
+# SiR Latency Monitor
 
-A small, fast Windows monitor for network latency. NetPulse probes your gateway, LAN devices and internet endpoints on a fixed interval and shows live latency, jitter and packet loss in one compact window, with a real-time chart, optional CSV/JSONL logging and an optional read-only web dashboard for your phone or another computer.
+A small, fast Windows monitor for network latency. SiR Latency Monitor probes your gateway, LAN devices and internet endpoints on a fixed interval and shows live latency, jitter and packet loss in one compact window, with a real-time chart, optional CSV/JSONL logging and an optional read-only web dashboard for your phone or another computer.
 
-NetPulse is written in Rust with a native UI (egui on OpenGL). There is no browser engine or WebView2 inside: it is a single ~11 MB executable that uses a few percent of one CPU core while the window is open and almost nothing when minimized.
+SiR Latency Monitor is written in Rust with a native UI (egui on OpenGL). There is no browser engine or WebView2 inside: it is a single ~11 MB executable that uses a few percent of one CPU core while the window is open and almost nothing when minimized.
 
-![NetPulse overview: live latency chart and target cards](docs/overview.png)
+![SiR Latency Monitor overview: live latency chart and target cards](docs/overview.png)
 
 ## Screenshots
 
@@ -16,14 +16,16 @@ NetPulse is written in Rust with a native UI (egui on OpenGL). There is no brows
 
 ## Download
 
-Get the latest installer from the [Releases page](https://github.com/KaMiKaZeE1221/NetPulse/releases/latest) (`NetPulse-Setup-<version>.exe`).
+Get the latest installer from the [Releases page](https://github.com/KaMiKaZeE1221/SiR-Latency-Monitor/releases/latest) (`SiR-Latency-Monitor-Setup-<version>.exe`).
 
-- Per-user install to `%LOCALAPPDATA%\NetPulse`, no administrator prompt.
+- Per-user install to `%LOCALAPPDATA%\SiR Latency Monitor`, no administrator prompt.
 - Start menu and desktop shortcuts are optional.
 - Updates install from inside the app (Settings › About › Updates).
 - The installer is not code-signed, so SmartScreen may say "Windows protected your PC" the first time. Choose **More info › Run anyway**.
 
-Uninstall from **Settings › Apps › Installed apps › NetPulse**. Your settings and log files in `%APPDATA%\NetPulse` are kept.
+Uninstall from **Settings › Apps › Installed apps › SiR Latency Monitor**. Your settings and log files in `%APPDATA%\SiR Latency Monitor` are kept.
+
+Upgrading from NetPulse: run the new installer (or use **Install and restart** in NetPulse 1.3.x). It closes NetPulse, removes it, and carries over your settings and launch-at-sign-in choice.
 
 ## Features
 
@@ -41,7 +43,7 @@ Uninstall from **Settings › Apps › Installed apps › NetPulse**. Your setti
 - **Window options**: launch at sign-in, start minimized, minimize to tray, always on top, collapsible sidebar, remembered size and position.
 - **Built-in updater** that checks GitHub releases, verifies the installer's SHA-512 and installs it.
 
-## Using NetPulse
+## Using SiR Latency Monitor
 
 | View | What it does |
 | --- | --- |
@@ -61,15 +63,15 @@ Uninstall from **Settings › Apps › Installed apps › NetPulse**. Your setti
 
 ### Updates
 
-Settings › About › Updates checks the newest GitHub release for `latest.yml`, which names the installer, its size and its SHA-512. If a newer version exists you can download it, NetPulse checks the hash, and **Install and restart** closes NetPulse and runs the installer. With **Check for updates on startup** on (the default), NetPulse checks once each time it starts and shows a notice when an update is ready. Nothing is installed without you.
+Settings › About › Updates checks the newest GitHub release for `latest.yml`, which names the installer, its size and its SHA-512. If a newer version exists you can download it, SiR Latency Monitor checks the hash, and **Install and restart** closes SiR Latency Monitor and runs the installer. With **Check for updates on startup** on (the default), SiR Latency Monitor checks once each time it starts and shows a notice when an update is ready. Nothing is installed without you.
 
-The update check is the only request NetPulse makes besides your own probes. It sends no information about you or your targets.
+The update check is the only request SiR Latency Monitor makes besides your own probes. It sends no information about you or your targets.
 
 ### Web dashboard
 
 Settings › Web access starts a small read-only HTTP server (default port `8675`):
 
-- **LAN only** by default: requests from public addresses are rejected by NetPulse itself, even if a router forwards the port. **Any network** needs a confirmation and shows a warning.
+- **LAN only** by default: requests from public addresses are rejected by SiR Latency Monitor itself, even if a router forwards the port. **Any network** needs a confirmation and shows a warning.
 - Every link carries a private access key (`?token=…`). **New access key** replaces it and invalidates old links.
 - The page shows the same tiles, chart and target cards, follows your theme, colours and flat look setting, and refreshes at your probe interval. Nothing on it can change settings, targets or logs.
 
@@ -77,11 +79,11 @@ Settings › Web access starts a small read-only HTTP server (default port `8675
 
 | Data | Location |
 | --- | --- |
-| Settings and window state | `%APPDATA%\NetPulse\` |
-| Logs | `%APPDATA%\NetPulse\logs\` unless you choose another folder |
-| Installed app | `%LOCALAPPDATA%\NetPulse\` |
+| Settings and window state | `%APPDATA%\SiR Latency Monitor\` |
+| Logs | `%APPDATA%\SiR Latency Monitor\logs\` unless you choose another folder |
+| Installed app | `%LOCALAPPDATA%\SiR Latency Monitor\` |
 
-Settings are compatible with the earlier Electron version of NetPulse, so existing targets and preferences carry over.
+SiR Latency Monitor was called **NetPulse** up to version 1.3.1. On first launch it copies your settings from `%APPDATA%\NetPulse` (used by NetPulse 1.2.x and 1.3.x, including the Electron version), so targets and preferences carry over. Installing 1.4.0 or later over NetPulse replaces it: the old app, shortcuts and launch-at-sign-in entry are removed and nothing is installed twice.
 
 ## Building from source
 
@@ -98,7 +100,7 @@ Set `NETPULSE_USER_DATA` to a folder to run with separate settings (useful for t
 ### Installer and releases
 
 ```powershell
-.\scripts\build-native-installer.ps1   # release build, dist-installer\NetPulse-Setup-<version>.exe and latest.yml
+.\scripts\build-native-installer.ps1   # release build, dist-installer\SiR-Latency-Monitor-Setup-<version>.exe and latest.yml
 .\scripts\publish-release.ps1          # build, then publish a GitHub release with both files (needs gh)
 ```
 
@@ -125,20 +127,20 @@ native/
     platform.rs         Windows integration: tray, notifications, sign-in item
     updater.rs          GitHub release check, download and SHA-512 check
     ui/                 The egui interface: views, settings, chart, theme, widgets
-installer/netpulse-native.nsi   NSIS installer script
+installer/sir-latency-monitor.nsi  NSIS installer script
 scripts/                Build and release scripts
 ```
 
 ## How probing works
 
-- **ICMP** runs Windows' `ping.exe` with a timeout and reads the round trip. Windows reports whole milliseconds and prints `time<1ms` for faster replies, which NetPulse shows as `0.5 ms`.
+- **ICMP** runs Windows' `ping.exe` with a timeout and reads the round trip. Windows reports whole milliseconds and prints `time<1ms` for faster replies, which SiR Latency Monitor shows as `0.5 ms`.
 - **TCP** measures connect time to the target port. A refused connection still proves the host is reachable, so its time counts. High-resolution timing takes the fastest of three samples.
 - Each target runs on its own loop with a small stagger, so one slow target never delays the others.
 - History is kept in memory (about an hour per target at 1 s) and cleared on quit or session reset. Turn on logging to keep long-term data.
 
 ## Licence and legal
 
-- NetPulse is free software released under the [GNU General Public License version 3](LICENSE.txt). You may use, study, change and share it; if you distribute a modified version, it must also be released under GPLv3 with its source code.
+- SiR Latency Monitor is free software released under the [GNU General Public License version 3](LICENSE.txt). You may use, study, change and share it; if you distribute a modified version, it must also be released under GPLv3 with its source code.
 - [Terms of Service](TERMS_OF_SERVICE.md) and [Privacy Policy](PRIVACY_POLICY.md) describe the official app, its web dashboard and its update channel. In short: no accounts, no telemetry, and the only outside request besides your probes is the optional GitHub update check.
-- [Third-party notices](THIRD_PARTY_NOTICES.md) lists every open-source crate built into NetPulse with its licence text. Regenerate it with `.\scripts\generate-third-party-notices.ps1` after changing dependencies.
-- The installer shows the licence and installs these files next to `NetPulse.exe`.
+- [Third-party notices](THIRD_PARTY_NOTICES.md) lists every open-source crate built into SiR Latency Monitor with its licence text. Regenerate it with `.\scripts\generate-third-party-notices.ps1` after changing dependencies.
+- The installer shows the licence and installs these files next to `sir-latency-monitor.exe`.

@@ -16,8 +16,8 @@ use std::{
 use serde_json::{json, Value};
 use sha2::{Digest, Sha512};
 
-pub const REPOSITORY: &str = "KaMiKaZeE1221/NetPulse";
-const USER_AGENT: &str = concat!("NetPulse/", env!("CARGO_PKG_VERSION"));
+pub const REPOSITORY: &str = "KaMiKaZeE1221/SiR-Latency-Monitor";
+const USER_AGENT: &str = concat!("SiR-Latency-Monitor/", env!("CARGO_PKG_VERSION"));
 
 /// The fields of `latest.yml` the updater needs.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -122,7 +122,7 @@ pub fn download(status: &Value, progress: Arc<AtomicU64>) -> Result<PathBuf, Str
     if name.is_empty() || name.contains(['/', '\\', ':']) || !name.to_ascii_lowercase().ends_with(".exe") {
         return Err("The release names an invalid installer file.".into());
     }
-    let directory = std::env::temp_dir().join("NetPulse-Update");
+    let directory = std::env::temp_dir().join("SiR-Latency-Monitor-Update");
     std::fs::create_dir_all(&directory).map_err(|error| format!("Couldn't create the download folder: {error}"))?;
     let target = directory.join(name);
     let partial = directory.join(format!("{name}.part"));

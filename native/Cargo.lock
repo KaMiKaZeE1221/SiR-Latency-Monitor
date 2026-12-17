@@ -2357,38 +2357,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "netpulse"
-version = "1.3.1"
-dependencies = [
- "axum",
- "chrono",
- "eframe",
- "gethostname 0.5.0",
- "if-addrs",
- "once_cell",
- "open",
- "parking_lot",
- "rand",
- "regex",
- "resvg",
- "rfd",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tauri-winrt-notification",
- "tokio",
- "tray-icon",
- "ureq",
- "url",
- "urlencoding",
- "uuid",
- "windows-sys 0.61.2",
- "winreg",
- "winresource",
-]
-
-[[package]]
 name = "nohash-hasher"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3486,6 +3454,38 @@ name = "siphasher"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e"
+
+[[package]]
+name = "sir-latency-monitor"
+version = "1.4.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "eframe",
+ "gethostname 0.5.0",
+ "if-addrs",
+ "once_cell",
+ "open",
+ "parking_lot",
+ "rand",
+ "regex",
+ "resvg",
+ "rfd",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tauri-winrt-notification",
+ "tokio",
+ "tray-icon",
+ "ureq",
+ "url",
+ "urlencoding",
+ "uuid",
+ "windows-sys 0.61.2",
+ "winreg",
+ "winresource",
+]
 
 [[package]]
 name = "skrifa"

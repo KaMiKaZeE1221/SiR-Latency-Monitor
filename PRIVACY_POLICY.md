@@ -1,9 +1,9 @@
-# NetPulse Privacy Policy
+# SiR Latency Monitor Privacy Policy
 
 **Effective date:** 17 December 2026  
 **Last updated:** 17 December 2026
 
-This Privacy Policy explains how the official NetPulse desktop application, its read-only web dashboard, its logging and export features, and its built-in updater (together, the "Application") handle information. NetPulse is maintained by **SiR_KaMiKaZeE** ("we", "us", or "the maintainer").
+This Privacy Policy explains how the official SiR Latency Monitor desktop application, its read-only web dashboard, its logging and export features, and its built-in updater (together, the "Application") handle information. SiR Latency Monitor is maintained by **SiR_KaMiKaZeE** ("we", "us", or "the maintainer"). SiR Latency Monitor was previously called NetPulse; this Policy also covers NetPulse releases.
 
 ## Privacy at a glance
 
@@ -25,7 +25,9 @@ The Application may process the following on your computer:
 - appearance, window, alert, logging, update and web dashboard preferences, including the dashboard's port, scope and access key; and
 - window size and position.
 
-Settings are stored in `%APPDATA%\NetPulse\settings.json` and the window position in the same folder. Probe history is kept in memory only and is cleared when you quit or reset the session. If you turn on logging, probe results are written to CSV or JSONL files in `%APPDATA%\NetPulse\logs` or a folder you choose. None of this is uploaded to the maintainer.
+Settings are stored in `%APPDATA%\SiR Latency Monitor\settings.json` and the window position in the same folder. Probe history is kept in memory only and is cleared when you quit or reset the session. If you turn on logging, probe results are written to CSV or JSONL files in `%APPDATA%\SiR Latency Monitor\logs` or a folder you choose. None of this is uploaded to the maintainer.
+
+The app was called NetPulse before version 1.4.0. On the first launch after the rename (or when installing over NetPulse), the contents of `%APPDATA%\NetPulse` are copied into `%APPDATA%\SiR Latency Monitor` on your computer so your settings carry over. The old folder is left in place; you can delete it once you have checked the new version.
 
 ## 2. Network-connected features and third parties
 
@@ -33,7 +35,7 @@ Settings are stored in `%APPDATA%\NetPulse\settings.json` and the window positio
 |---|---|---|---|
 | **Latency probes** | While monitoring is running and a target is enabled | ICMP echo requests or TCP connection attempts from your IP address | The hosts you configure (by default your gateway, your own computer, Cloudflare `1.1.1.1`, Google `8.8.8.8` and Quad9 `9.9.9.9`) and the networks in between |
 | **Name resolution** | When a target is a host name rather than an IP address | A DNS query for that name | Your configured DNS resolver |
-| **Update checks and downloads** | On startup when **Check for updates on startup** is on (the default), when you click **Check for updates**, and when you download an update | Ordinary request data such as your IP address, the time and a user agent containing the NetPulse version | GitHub |
+| **Update checks and downloads** | On startup when **Check for updates on startup** is on (the default), when you click **Check for updates**, and when you download an update | Ordinary request data such as your IP address, the time and a user agent containing the SiR Latency Monitor version | GitHub |
 | **Web dashboard** | Only while you have it turned on | Your target names, addresses, readings, summary statistics, theme and colours | Browsers that open the dashboard link; LAN addresses only unless you choose **Any network** |
 | **Notifications** | When alerts are on and a target crosses an alert threshold | The alert text | Windows' notification system on your computer |
 | **External links** | Only when you open the release page or a link | Ordinary browser request data | The destination website |
@@ -44,7 +46,7 @@ The Application does not sell personal information and does not use it for adver
 
 ## 3. Web dashboard
 
-The web dashboard is turned off by default. When on, it serves a read-only page over unencrypted HTTP on the port you choose. In LAN mode NetPulse rejects requests from public addresses. Access requires a private key that is part of the link; the key is stored in your settings file, may appear in browser history on devices that open the link, and can be replaced at any time with **New access key**. The dashboard cannot change settings, targets or logs.
+The web dashboard is turned off by default. When on, it serves a read-only page over unencrypted HTTP on the port you choose. In LAN mode SiR Latency Monitor rejects requests from public addresses. Access requires a private key that is part of the link; the key is stored in your settings file, may appear in browser history on devices that open the link, and can be replaced at any time with **New access key**. The dashboard cannot change settings, targets or logs.
 
 ## 4. Logs and exports
 
@@ -52,7 +54,7 @@ Log files and session exports contain the addresses you monitor, timestamps and 
 
 ## 5. Retention and deletion
 
-Settings remain until you change them or delete `%APPDATA%\NetPulse`. Log files and exports remain wherever they were saved until you delete them. Uninstalling the Application keeps settings, logs and exports. Probe history in memory is cleared when the Application quits.
+Settings remain until you change them or delete `%APPDATA%\SiR Latency Monitor`. Log files and exports remain wherever they were saved until you delete them. Uninstalling the Application keeps settings, logs and exports. Probe history in memory is cleared when the Application quits.
 
 The maintainer has no server-side record about you to delete, because the Application does not upload one. Third parties such as GitHub and the hosts you probe may keep request data under their own policies.
 
@@ -82,4 +84,4 @@ We may update this Policy when the Application or legal requirements change. The
 
 ## 10. Contact
 
-For privacy questions, open an issue in the [NetPulse GitHub repository](https://github.com/KaMiKaZeE1221/NetPulse/issues). Do not post private or sensitive information in a public issue.
+For privacy questions, open an issue in the [SiR Latency Monitor GitHub repository](https://github.com/KaMiKaZeE1221/SiR-Latency-Monitor/issues). Do not post private or sensitive information in a public issue.

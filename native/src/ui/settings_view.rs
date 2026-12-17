@@ -385,7 +385,7 @@ impl App {
                         &[
                             ("Latency", "A single reply above the threshold raises a warning."),
                             ("Packet loss", "The alert fires after the configured run of consecutive lost probes."),
-                            ("Quiet while focused", "Toasts only appear when the NetPulse window is not in the foreground."),
+                            ("Quiet while focused", "Toasts only appear when the app window is not in the foreground."),
                         ],
                     );
                     y - top
@@ -505,9 +505,9 @@ impl App {
                     let s = app.s.clone();
                     let mut y = top + app.pane_head(ui, x0, x1, top, "Window behaviour", "Startup and visibility");
                     let rows = [
-                        ("set-login", "Launch at Windows startup", "Start NetPulse automatically when you sign in.", s.launch_at_login, "launchAtLogin"),
-                        ("set-startmin", "Start minimized", "Open quietly without stealing focus when NetPulse launches.", s.start_minimized, "startMinimized"),
-                        ("set-tray", "Minimize to tray", "Keep NetPulse running in the notification area when minimized.", s.minimize_to_tray, "minimizeToTray"),
+                        ("set-login", "Launch at Windows startup", "Start SiR Latency Monitor automatically when you sign in.", s.launch_at_login, "launchAtLogin"),
+                        ("set-startmin", "Start minimized", "Open quietly without stealing focus when the app launches.", s.start_minimized, "startMinimized"),
+                        ("set-tray", "Minimize to tray", "Keep the app running in the notification area when minimized.", s.minimize_to_tray, "minimizeToTray"),
                         ("set-ontop", "Always on top", "Keep the window above other apps while you monitor.", s.always_on_top, "alwaysOnTop"),
                     ];
                     for (id, label, desc, on, key) in rows {
@@ -617,7 +617,7 @@ impl App {
             if app.kit.switch(ui, sw, Id::new("web-enabled"), enabled) {
                 if !enabled && wan {
                     app.ask(
-                        "Expose NetPulse to the wider network?",
+                        "Expose SiR Latency Monitor to the wider network?",
                         "WAN scope lets devices outside your local network reach the dashboard if your firewall or router allows it. Keep the access link private.".into(),
                         "Enable WAN access",
                         true,
@@ -660,7 +660,7 @@ impl App {
                         if i != current {
                             if i == 1 {
                                 app.ask(
-                                    "Expose NetPulse to the wider network?",
+                                    "Expose SiR Latency Monitor to the wider network?",
                                     "WAN scope lets devices outside your local network reach the dashboard if your firewall or router allows it. Keep the access link private.".into(),
                                     "Use WAN scope",
                                     true,
@@ -851,12 +851,12 @@ impl App {
             |app, ui, r| {
                 app.panel_box(ui, r, &[], (18.0, 20.0), |app, ui, x0, x1, top| {
                     let p = app.kit.pal.clone();
-                    let mut y = top + app.pane_head(ui, x0, x1, top, "About NetPulse", "");
+                    let mut y = top + app.pane_head(ui, x0, x1, top, "About SiR Latency Monitor", "");
                     y += 2.0;
                     let mark = Rect::from_min_size(Pos2::new(x0, y), Vec2::splat(38.0));
                     app.brand_mark(ui, mark, 12.0, 28.0);
                     let tx = mark.right() + 12.0;
-                    app.kit.text(ui, Pos2::new(tx, y + lh(14.0) / 2.0), Align2::LEFT_CENTER, "NetPulse", &f(Face::Text, W::S650, 14.0), p.text);
+                    app.kit.text(ui, Pos2::new(tx, y + lh(14.0) / 2.0), Align2::LEFT_CENTER, crate::core::APP_NAME, &f(Face::Text, W::S650, 14.0), p.text);
                     let ph = app.kit.para(ui, Pos2::new(tx, y + lh(14.0) + 2.0), "A focused latency monitor for your LAN and the wider internet.", &f(Face::Text, W::R400, 11.0), p.dim, x1 - tx, 1.5);
                     y += (lh(14.0) + 2.0 + ph).max(38.0) + 14.0;
                     y += 2.0;
@@ -881,7 +881,7 @@ impl App {
                         x0,
                         x1,
                         y,
-                        "NetPulse runs entirely on this computer. Probing, history, alerts and logging never depend on a cloud service.",
+                        "SiR Latency Monitor runs entirely on this computer. Probing, history, alerts and logging never depend on a cloud service.",
                         &f(Face::Text, W::R400, 11.5),
                         muted,
                         1.6,
@@ -912,7 +912,7 @@ impl App {
             let ctx = ui.ctx().clone();
             let mut y = top + app.pane_head(ui, x0, x1, top, "Updates", "GitHub releases");
             let auto = app.s.auto_check_for_updates;
-            let (clicked, h) = app.switch_row(ui, x0, x1, y, "auto-update-check", "Check for updates on startup", "Looks for a newer release each time NetPulse starts. Nothing is installed without you.", auto);
+            let (clicked, h) = app.switch_row(ui, x0, x1, y, "auto-update-check", "Check for updates on startup", "Looks for a newer release each time the app starts. Nothing is installed without you.", auto);
             if clicked {
                 app.push(json!({ "autoCheckForUpdates": !auto }));
             }
@@ -950,7 +950,7 @@ impl App {
                         format!("Downloading… {:.1} MB", bytes as f64 / 1_048_576.0)
                     })
                 }
-                (None, Some(Ok(_))) => Some("The installer is downloaded and its checksum matches. Install and restart closes NetPulse and opens the installer.".to_string()),
+                (None, Some(Ok(_))) => Some("The installer is downloaded and its checksum matches. Install and restart closes the app and opens the installer.".to_string()),
                 (None, Some(Err(e))) => Some(e.clone()),
                 _ => None,
             };

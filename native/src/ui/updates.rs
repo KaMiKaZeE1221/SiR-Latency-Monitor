@@ -57,9 +57,9 @@ impl App {
                 if let Ok(status) = &result {
                     if status["updateAvailable"].as_bool() == Some(true) {
                         let version = status["latestVersion"].as_str().unwrap_or("?").to_string();
-                        self.toast("Update available", format!("NetPulse {version} is ready to install from Settings › About."), Tone::Info, ctx);
+                        self.toast("Update available", format!("SiR Latency Monitor {version} is ready to install from Settings › About."), Tone::Info, ctx);
                     } else if !silent {
-                        self.toast("You're up to date", format!("NetPulse {} is the latest version.", env!("CARGO_PKG_VERSION")), Tone::Info, ctx);
+                        self.toast("You're up to date", format!("SiR Latency Monitor {} is the latest version.", env!("CARGO_PKG_VERSION")), Tone::Info, ctx);
                     }
                 }
                 // A failed startup check stays quiet; the About pane shows the error.
@@ -108,7 +108,7 @@ impl App {
         });
     }
 
-    /// Starts the verified installer and closes NetPulse so it can replace the files.
+    /// Starts the verified installer and closes the app so it can replace the files.
     pub(super) fn install_update(&mut self, ctx: &egui::Context) {
         let Some(Ok(path)) = self.updates.installer.clone() else {
             return;
