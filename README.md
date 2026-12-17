@@ -37,6 +37,7 @@ Uninstall from **Settings › Apps › Installed apps › NetPulse**. Your setti
 - **Optional file logging** to CSV or JSONL, all probes or failures only, one file per day. **Export session** writes the in-memory history to CSV.
 - **Optional web dashboard**: a read-only page for other devices. Off by default, LAN-only by default, protected by a private access key; WAN exposure needs an explicit confirmation.
 - **Dark and light themes** plus a custom palette (accent, background, surface, text, muted, success, warning, danger). A custom palette applies to the theme it suits, so the theme switch always moves between a dark and a light look.
+- **Flat look** turns off every glow and shadow for a plain, flat style, in the app and on the web dashboard.
 - **Window options**: launch at sign-in, start minimized, minimize to tray, always on top, collapsible sidebar, remembered size and position.
 - **Built-in updater** that checks GitHub releases, verifies the installer's SHA-512 and installs it.
 
@@ -70,7 +71,7 @@ Settings › Web access starts a small read-only HTTP server (default port `8675
 
 - **LAN only** by default: requests from public addresses are rejected by NetPulse itself, even if a router forwards the port. **Any network** needs a confirmation and shows a warning.
 - Every link carries a private access key (`?token=…`). **New access key** replaces it and invalidates old links.
-- The page shows the same tiles, chart and target cards, follows your theme and colours, and refreshes at your probe interval. Nothing on it can change settings, targets or logs.
+- The page shows the same tiles, chart and target cards, follows your theme, colours and flat look setting, and refreshes at your probe interval. Nothing on it can change settings, targets or logs.
 
 ## Where things live
 
