@@ -2,6 +2,11 @@
 
 All notable changes to SiR Latency Monitor (called NetPulse up to 1.3.1) are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.5.1] - 2026-12-20
+
+### Fixed
+- **Tray icon clicks.** A single left click on the tray icon no longer opens the menu as if it were a right click; it now does nothing. Double-click the icon to open the window. Right click still shows the menu.
+
 ## [1.5.0] - 2026-12-18
 
 ### Added
