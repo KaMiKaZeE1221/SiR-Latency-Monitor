@@ -1202,7 +1202,7 @@ fn palette_patch(p: &[String; 8], custom: bool) -> Value {
 
 fn create_tray(ctx: &egui::Context, tx: Sender<UiMsg>, paused: bool) -> Option<Tray> {
     use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
-    use tray_icon::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+    use tray_icon::{MouseButton, TrayIconBuilder, TrayIconEvent};
     let open = MenuItem::new("Open SiR Latency Monitor", true, None);
     let pause = MenuItem::new(if paused { "Resume monitoring" } else { "Pause monitoring" }, true, None);
     let quit = MenuItem::new("Quit SiR Latency Monitor", true, None);
@@ -1212,7 +1212,11 @@ fn create_tray(ctx: &egui::Context, tx: Sender<UiMsg>, paused: bool) -> Option<T
     menu.append(&pause).ok()?;
     menu.append(&PredefinedMenuItem::separator()).ok()?;
     menu.append(&quit).ok()?;
-    let mut builder = TrayIconBuilder::new().with_menu(Box::new(menu)).with_tooltip("SiR Latency Monitor");
+    let mut builder = TrayIconBuilder::new()
+        .with_menu(Box::new(menu))
+        // Menu on right click only: a single left click does nothing.
+        .with_menu_on_left_click(false)
+        .with_tooltip("SiR Latency Monitor");
     if let Ok(icon) = tray_icon::Icon::from_resource(1, Some((32, 32))) {
         builder = builder.with_icon(icon);
     }
@@ -1237,7 +1241,8 @@ fn create_tray(ctx: &egui::Context, tx: Sender<UiMsg>, paused: bool) -> Option<T
     })));
     let tray_ctx = ctx.clone();
     TrayIconEvent::set_event_handler(Some(move |event: TrayIconEvent| {
-        if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+        // A double left click opens the window.
+        if let TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } = event {
             let _ = tx.send(UiMsg::Show);
             tray_ctx.request_repaint();
         }
