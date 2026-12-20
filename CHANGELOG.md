@@ -2,6 +2,13 @@
 
 All notable changes to SiR Latency Monitor (called NetPulse up to 1.3.1) are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-20
+
+### Changed
+- **Much less video memory.** The window is now drawn with Direct3D 11 instead of OpenGL. On an AMD Radeon RX 6800 XT the app went from about 97 MB of dedicated video memory to about 25 MB at the default window size, and from 123 MB to 42 MB maximized. Most of the old figure was the OpenGL driver itself, not the app. The look is unchanged: the new renderer draws the same way, and screenshots of both match to within 3/255 on a handful of pixels. It also uses a little less CPU.
+- While the window is hidden in the tray, its frame buffers are released and nothing is drawn, which brings video memory down to about 12 MB until the window is opened again.
+- If Direct3D 11 can't start, the app falls back to OpenGL automatically. Setting the environment variable `SIR_LATENCY_RENDERER=glow` forces OpenGL.
+
 ## [1.5.1] - 2026-12-20
 
 ### Fixed

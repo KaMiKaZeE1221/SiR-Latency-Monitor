@@ -90,17 +90,33 @@ fn main() -> eframe::Result {
     if let Some(icon) = window_icon() {
         viewport = viewport.with_icon(icon);
     }
-    let options = eframe::NativeOptions {
-        viewport,
-        renderer: eframe::Renderer::Glow,
-        centered: saved.and_then(|s| s.x).is_none(),
+    let centered = saved.and_then(|s| s.x).is_none();
+    let options = |renderer| eframe::NativeOptions {
+        viewport: viewport.clone(),
+        renderer,
+        centered,
         ..Default::default()
     };
-    let result = eframe::run_native(
-        core::APP_NAME,
-        options,
-        Box::new(move |cc| Ok(Box::new(ui::App::new(cc, core, instance, start_hidden, start_minimized && !start_hidden, saved)))),
-    );
+    // The app is created by whichever renderer starts first; if Direct3D 11 fails
+    // before that, the parts it needs are still here for the OpenGL fallback.
+    let parts = std::rc::Rc::new(std::cell::RefCell::new(Some((core, instance))));
+    let creator = |parts: std::rc::Rc<std::cell::RefCell<Option<(core::Shared, InstanceGuard)>>>| -> eframe::AppCreator<'static> {
+        Box::new(move |cc| {
+            let (core, instance) = parts.borrow_mut().take().ok_or("app already created")?;
+            Ok(Box::new(ui::App::new(cc, core, instance, start_hidden, start_minimized && !start_hidden, saved)))
+        })
+    };
+    // Direct3D 11 needs far less video memory than OpenGL (on AMD the OpenGL
+    // driver alone takes about 85 MB). SIR_LATENCY_RENDERER=glow forces OpenGL.
+    let renderer = match std::env::var("SIR_LATENCY_RENDERER").as_deref() {
+        Ok("glow") | Ok("opengl") => eframe::Renderer::Glow,
+        _ => eframe::Renderer::D3d11,
+    };
+    let mut result = eframe::run_native(core::APP_NAME, options(renderer), creator(parts.clone()));
+    if result.is_err() && renderer == eframe::Renderer::D3d11 && parts.borrow().is_some() {
+        eprintln!("Direct3D 11 renderer failed ({:?}); falling back to OpenGL", result.as_ref().err());
+        result = eframe::run_native(core::APP_NAME, options(eframe::Renderer::Glow), creator(parts));
+    }
     runtime.shutdown_timeout(std::time::Duration::from_millis(500));
     result
 }

@@ -1,6 +1,6 @@
 [package]
 name = "sir-latency-monitor"
-version = "1.5.1"
+version = "1.6.0"
 description = "SiR Latency Monitor - real-time network latency and packet-loss monitor (native Rust UI)"
 authors = ["SiR_KaMiKaZeE"]
 license = "GPL-3.0-only"
@@ -12,7 +12,7 @@ name = "sir-latency-monitor"
 path = "src/main.rs"
 
 [dependencies]
-eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow"] }
+eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "d3d11"] }
 resvg = { version = "0.45", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
@@ -60,3 +60,7 @@ lto = "fat"
 opt-level = 3
 panic = "abort"
 strip = true
+
+[patch.crates-io]
+# eframe 0.38.0 with an added Direct3D 11 renderer (vendor/eframe/src/native/d3d11_*.rs).
+eframe = { path = "vendor/eframe" }

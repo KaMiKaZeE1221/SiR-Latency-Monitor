@@ -2,7 +2,7 @@
 
 A small, fast Windows monitor for network latency. SiR Latency Monitor probes your gateway, LAN devices and internet endpoints on a fixed interval and shows live latency, jitter and packet loss in one compact window, with a real-time chart, optional CSV/JSONL logging and an optional read-only web dashboard for your phone or another computer.
 
-SiR Latency Monitor is written in Rust with a native UI (egui on OpenGL). There is no browser engine or WebView2 inside: it is a single ~11 MB executable that uses a few percent of one CPU core while the window is open and almost nothing when minimized.
+SiR Latency Monitor is written in Rust with a native UI (egui on Direct3D 11, with OpenGL as a fallback). There is no browser engine or WebView2 inside: it is a single ~11 MB executable that uses a few percent of one CPU core while the window is open and almost nothing when minimized.
 
 ![SiR Latency Monitor overview: live latency chart and target cards](docs/overview.png)
 
